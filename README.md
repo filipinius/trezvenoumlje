@@ -1,10 +1,10 @@
 # Trezvenoumlje: javni sajt
 
-Statički sajt Centra „Trezvenoumlje“ (Astro). Sadrži usluge, programe, priče, članke, knjige, tim, medije, najčešća pitanja i kontakt formu. Sajt radi i bez JavaScript-a, ne šalje zahteve ka trećim stranama pri učitavanju, a video se učitava tek posle klika.
+Statički sajt centra Trezvenoumlje (Astro). Sadrži usluge, programe, priče, članke, knjige, tim, medije, najčešća pitanja i kontakt formu. Sajt radi i bez JavaScript-a, ne šalje zahteve ka trećim stranama pri učitavanju, a video se učitava tek posle klika.
 
 ## Pokretanje
 
-Potreban je Node 22.
+Potreban je Node 22.19 ili noviji (vidi `.nvmrc`).
 
 ```bash
 npm install
@@ -37,7 +37,7 @@ Svaki unos ima polje `status`:
 | Status | Dev pregled | Produkcija |
 |---|---|---|
 | `nacrt` | vidljiv, označen | sakriven |
-| `pregled` | vidljiv | sakriven |
+| `pregled` | vidljiv, označen | sakriven |
 | `objavljeno` | vidljiv | vidljiv i može u indeks |
 
 ## Dev pregled i produkcija
@@ -54,7 +54,7 @@ Ponašanje određuju tri vrednosti okruženja: `SITE_ENV`, `SITE_URL` i `BASE_PA
 | Nepopunjeni podaci u zagradama | vidljivi, označeni | obaraju build |
 | Traka „Dev pregled“ | prikazana | nema je |
 
-Push na `main` pokreće GitHub Actions: provere, testove u pregledaču, build i objavu na GitHub Pages.
+Push na `main` pokreće GitHub Actions: provere, testove u pregledaču, build i objavu na GitHub Pages. Testovi u pregledaču rade nad lokalnim buildom pod `/trezvenoumlje/`; ako se repozitorijum ikada preimenuje, treba uskladiti `BASE` u `playwright.config.ts`.
 
 ## Prelazak na domen
 
