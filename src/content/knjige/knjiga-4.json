@@ -1,0 +1,13 @@
+{
+  "naslov": "[Naslov knjige 4]",
+  "slug": "knjiga-4",
+  "autor": "dr Dragan Vukadinović",
+  "godina": "[godina]",
+  "izdavac": "[Izdavač]",
+  "isbn": "[—]",
+  "korica": "korica-placeholder.webp",
+  "opis": "[Kratak opis knjige u dve do tri rečenice.]",
+  "nabavka": "[Knjižara, izdavač ili upit centru]",
+  "redosled": 5,
+  "status": "nacrt"
+}

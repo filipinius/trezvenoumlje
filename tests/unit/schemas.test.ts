@@ -1,0 +1,47 @@
+import { describe, expect, test } from 'vitest';
+import { clanakSchema, pitanjeSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
+import { priceLabel } from '../../src/lib/price';
+
+describe('uslugaSchema', () => {
+  const base = { naziv: 'Psihoedukacija o zavisnostima', slug: 'psihoedukacija', meta: 'pojedinci i porodice', opis: 'Mehanizmi zavisnosti.', status: 'objavljeno' };
+  test('price display defaults to hidden', () => {
+    expect(uslugaSchema.parse(base).prikazCene).toBe('skriveno');
+  });
+  test('rejects Cyrillic in copy', () => {
+    expect(() => uslugaSchema.parse({ ...base, opis: 'Смисао' })).toThrow(/latinic/i);
+  });
+  test('rejects a slug with diacritics or capitals', () => {
+    expect(() => uslugaSchema.parse({ ...base, slug: 'Psiho-edukacija' })).toThrow();
+    expect(() => uslugaSchema.parse({ ...base, slug: 'čist' })).toThrow();
+  });
+  test('status is required and constrained', () => {
+    expect(() => uslugaSchema.parse({ ...base, status: 'published' })).toThrow();
+  });
+});
+
+test('article slug cannot be a reserved word', () => {
+  const a = { naslov: 'N', slug: 'tema', autor: 'A', kategorija: 'porodica', sazetak: 'S', status: 'nacrt' };
+  expect(() => clanakSchema.parse(a)).toThrow(/rezervisan/i);
+});
+
+test('FAQ id is a stable lowercase identifier', () => {
+  const q = { id: 'da-li-je-razgovor-lecenje', pitanje: 'P?', odgovor: 'O.', kategorija: 'opste', redosled: 1, status: 'objavljeno' };
+  expect(pitanjeSchema.parse(q).id).toBe('da-li-je-razgovor-lecenje');
+  expect(() => pitanjeSchema.parse({ ...q, id: 'Da li' })).toThrow();
+});
+
+test('story requires stable question ids', () => {
+  const s = { id: 'p02', n: 2, nedelja: 1, dan: '1. nedelja – utorak', naslov: 'Okovani slon', slug: 'okovani-slon', podnaslov: 'Šta me još drži vezanog?', izvor: 'Prema priči Horhea Bukaja', tekst: ['a'], pitanja: [{ id: 'p02-q1', tekst: 'x?' }], poruka: 'm', zadatak: 'z', citat: 'c', status: 'objavljeno' };
+  expect(pricaSchema.parse(s).pitanja[0]!.id).toBe('p02-q1');
+  expect(() => pricaSchema.parse({ ...s, pitanja: [{ tekst: 'x?' }] })).toThrow();
+});
+
+describe('priceLabel', () => {
+  test.each([
+    ['skriveno', '1.234 RSD', null],
+    ['na-upit', undefined, 'Na upit'],
+    ['od', '1.234 RSD', 'od 1.234 RSD'],
+    ['tacna', '1.234 RSD', '1.234 RSD'],
+    ['tacna', undefined, null],
+  ] as const)('%s / %s → %s', (prikaz, cena, expected) => { expect(priceLabel(prikaz, cena)).toBe(expected); });
+});
