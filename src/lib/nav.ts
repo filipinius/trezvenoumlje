@@ -1,6 +1,7 @@
 // Main menu, in the order of the desktop header. Paths are site paths: pass them through href().
-export const NAV: { label: string; path: string }[] = [
-  { label: 'O nama', path: '/o-nama/' },
+// `owns` lists pages outside the item's own address that belong to it (their breadcrumb runs through it).
+export const NAV: { label: string; path: string; owns?: string[] }[] = [
+  { label: 'O nama', path: '/o-nama/', owns: ['/dr-dragan-vukadinovic/'] },
   { label: 'Usluge', path: '/usluge/' },
   { label: 'Programi', path: '/programi/' },
   { label: 'Za organizacije', path: '/organizacije/' },

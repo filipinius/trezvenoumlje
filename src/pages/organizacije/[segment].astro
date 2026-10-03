@@ -11,7 +11,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getFaq, getVisible } from '../../lib/content';
 import { getImageAsset, ogImageUrl } from '../../lib/images';
 import { faqPage } from '../../lib/jsonld';
-import { segmentPresentation } from '../../lib/organizacije';
+import { segmentDescription, segmentPresentation } from '../../lib/organizacije';
 import { site } from '../../lib/site';
 import { isVisible } from '../../lib/status';
 
@@ -25,7 +25,7 @@ const { image } = segmentPresentation(segment.slug);
 
 const seo = {
   title: segment.seo?.naslov ?? segment.segment,
-  description: segment.seo?.opis ?? segment.uvod ?? [segment.naslov, ...segment.stavke.slice(0, 2)].join('. '),
+  description: segment.seo?.opis ?? segment.uvod ?? segmentDescription(segment),
   path,
   image: segment.seo?.slika ? await ogImageUrl(segment.seo.slika) : undefined,
   noindex: segment.seo?.noindex ?? false,

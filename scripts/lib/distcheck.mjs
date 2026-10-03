@@ -118,7 +118,8 @@ export function checkPage(path, html, { production }) {
   const desc = root.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() ?? '';
   if (desc.length < 50 || desc.length > 160) add('description-length', String(desc.length));
   const canonical = root.querySelector('link[rel="canonical"]')?.getAttribute('href')?.trim() ?? '';
-  if (!canonical) add('canonical-missing');
+  // 404.html is served for any unknown address: it has none of its own to name.
+  if (!canonical) { if (path !== '404.html') add('canonical-missing'); }
   else if (!/^https?:\/\/[^/]/i.test(canonical)) add('canonical-invalid', canonical);
   if (root.querySelector('html')?.getAttribute('lang') !== 'sr-Latn') add('lang');
   const h1 = root.querySelectorAll('h1').length;

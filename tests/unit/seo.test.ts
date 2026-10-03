@@ -14,6 +14,10 @@ describe('buildSeo', () => {
     expect(m.canonical).toBe('https://x.github.io/trezvenoumlje/kontakt/');
     expect(m.ogImage).toBe('https://x.github.io/trezvenoumlje/og-default.png');
   });
+  test('a page without an address of its own opts out of the canonical', () => {
+    expect(buildSeo({ title: 'K', description: 'd', path: '/404/', canonical: false }, prod).canonical).toBeNull();
+    expect(buildSeo({ title: 'K', description: 'd', path: '/kontakt/' }, prod).canonical).toBe('https://example.rs/kontakt/');
+  });
   test('robots: preview is always noindex; production honours the flag', () => {
     expect(buildSeo({ title: 'K', description: 'd', path: '/' }, preview).robots).toBe('noindex, nofollow');
     expect(buildSeo({ title: 'K', description: 'd', path: '/' }, prod).robots).toBe('index, follow');

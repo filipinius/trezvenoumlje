@@ -24,6 +24,11 @@ describe('checkPage', () => {
     expect(rules(checkPage('x/index.html', previewPage({ title: '', canonical: false, lang: 'en' }), PREVIEW)))
       .toEqual(['canonical-missing', 'lang', 'title-missing']);
   });
+  test('404.html has no address of its own, so it needs no canonical; a canonical it does carry is still validated', () => {
+    expect(checkPage('404.html', previewPage({ canonical: false }), PREVIEW)).toEqual([]);
+    expect(rules(checkPage('404/index.html', previewPage({ canonical: false }), PREVIEW))).toEqual(['canonical-missing']);
+    expect(rules(checkPage('404.html', previewPage({ canonical: '/404/' }), PREVIEW))).toEqual(['canonical-invalid']);
+  });
   test('description length bounds', () => {
     expect(rules(checkPage('x', previewPage({ desc: 'Kratko.' }), PREVIEW))).toEqual(['description-length']);
     expect(rules(checkPage('x', previewPage({ desc: 'a'.repeat(161) }), PREVIEW))).toEqual(['description-length']);

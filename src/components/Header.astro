@@ -5,6 +5,7 @@ import { href } from '../lib/site';
 import Logo from './Logo.astro';
 import MobileMenu from './MobileMenu.astro';
 const { pathname } = Astro.url;
+const isCurrent = (item: (typeof NAV)[number]) => [item.path, ...(item.owns ?? [])].some((path) => pathname.startsWith(href(path)));
 ---
 <header class="site-header">
   <div class="bar container">
@@ -17,7 +18,7 @@ const { pathname } = Astro.url;
       <nav class="main-nav" aria-label="Glavna navigacija">
         <ul>
           {NAV.map((item) => (
-            <li><a href={href(item.path)} aria-current={pathname.startsWith(href(item.path)) ? 'page' : undefined}>{item.label}</a></li>
+            <li><a href={href(item.path)} aria-current={isCurrent(item) ? 'page' : undefined}>{item.label}</a></li>
           ))}
         </ul>
       </nav>

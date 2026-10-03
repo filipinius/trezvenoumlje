@@ -10,6 +10,17 @@ test('header nav has the seven items and a contact CTA, all under the base path'
   await expect(page.getByRole('banner').getByRole('link', { name: 'Zakažite razgovor' })).toHaveAttribute('href', '/trezvenoumlje/kontakt/');
 });
 
+test('the nav marks the section a page belongs to, also for a page outside the section address', async ({ page }) => {
+  // By selector, not by role: on mobile the links sit in the closed menu.
+  const current = page.locator('nav[aria-label="Glavna navigacija"] a[aria-current="page"]');
+  await page.goto('o-nama/');
+  await expect(current).toHaveText(['O nama']);
+  await page.goto('dr-dragan-vukadinovic/');
+  await expect(current).toHaveText(['O nama']);
+  await page.goto('kontakt/');
+  await expect(current).toHaveCount(0);
+});
+
 test('mobile menu toggles, exposes its state and closes on Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile navigation');
   await page.goto('');

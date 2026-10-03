@@ -9,6 +9,8 @@ import StatusBadge from '../components/StatusBadge.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getVisible } from '../lib/content';
 import { formatDate, isoDate } from '../lib/date';
+import { site } from '../lib/site';
+import { isIndexable } from '../lib/status';
 
 export async function getStaticPaths() {
   return (await getVisible('pravno')).map((entry) => ({ params: { pravno: entry.data.slug }, props: { entry } }));
@@ -22,7 +24,7 @@ const seo = {
   title: data.naslov,
   description: `${data.naslov} centra Trezvenoumlje: pravila i informacije za posetioce sajta.`,
   path,
-  noindex: data.status !== 'objavljeno' || (data.seo?.noindex ?? false),
+  noindex: !isIndexable({ status: data.status, noindex: data.seo?.noindex }, site.env),
 };
 const breadcrumbs = [
   { label: 'Početna', path: '/' },

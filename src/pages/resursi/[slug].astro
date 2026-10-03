@@ -15,6 +15,7 @@ import { formatDate, isoDate } from '../../lib/date';
 import { getImageAsset, ogImageUrl } from '../../lib/images';
 import { article } from '../../lib/jsonld';
 import { abs, href, site } from '../../lib/site';
+import { isIndexable } from '../../lib/status';
 
 export async function getStaticPaths() {
   return (await getArticles()).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
@@ -30,7 +31,7 @@ const seo = {
   description: data.seo?.opis ?? data.sazetak,
   path,
   image: data.slika ? await ogImageUrl(data.slika) : undefined,
-  noindex: data.status !== 'objavljeno' || (data.seo?.noindex ?? false),
+  noindex: !isIndexable({ status: data.status, noindex: data.seo?.noindex }, site.env),
   type: 'article' as const,
 };
 const breadcrumbs = [

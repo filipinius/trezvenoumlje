@@ -9,6 +9,15 @@ const PRESENTATION: Record<string, SegmentPresentation> = {
   'skole-i-nvo': { anchor: 'skole', image: { name: 'clanak-zavisnosti.webp', alt: 'Ilustracija: knjige i prozor' } },
 };
 
+/**
+ * Meta description of a segment that has no intro: "<naslov>: <stavka 1>, <stavka 2>."
+ * An item starts in lower case after the colon, unless it starts with an abbreviation.
+ */
+export function segmentDescription({ naslov, stavke }: { naslov: string; stavke: string[] }): string {
+  const items = stavke.slice(0, 2).map((item) => item.replace(/[.\s]+$/, '').replace(/^\p{Lu}(?!\p{Lu})/u, (first) => first.toLowerCase()));
+  return items.length > 0 ? `${naslov}: ${items.join(', ')}.` : `${naslov}.`;
+}
+
 /** A segment added later gets its slug as the anchor and no illustration. */
 export const segmentPresentation = (slug: string): SegmentPresentation => PRESENTATION[slug] ?? { anchor: slug };
 
