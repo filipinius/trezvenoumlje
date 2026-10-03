@@ -1,0 +1,27 @@
+---
+// Closing band of the organisation pages (Organizations artboard): the offer request on dark green.
+import { href } from '../lib/site';
+---
+<section class="offer-band" aria-labelledby="ponuda-h">
+  <div class="container offer">
+    <div class="offer-text">
+      <h2 id="ponuda-h">Zatražite ponudu za vašu organizaciju</h2>
+      <p>B2B cene formiramo prema obimu i formatu. Javite se sa kratkim opisom potrebe.</p>
+    </div>
+    <a class="offer-button" href={href('/kontakt/')}>Za organizacije: pošaljite upit</a>
+  </div>
+</section>
+<style>
+  .offer-band { background: var(--zelena); color: var(--bela); }
+  .offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; padding-block: clamp(56px, 7vw, 88px); }
+  .offer-text { display: flex; flex-direction: column; gap: 10px; max-width: 680px; }
+  h2 { margin: 0; }
+  p { margin: 0; color: var(--zelena-tinta); }
+  .offer-button {
+    display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 8px 26px;
+    border-radius: 8px; background: var(--bela); color: var(--zelena); text-decoration: none;
+    font-family: var(--font-naslov); font-weight: 600; font-size: var(--tekst-vel); line-height: 1.2;
+  }
+  .offer-button:hover { background: var(--zelena-tinta); color: var(--zelena-hover); }
+  .offer-button:focus-visible { outline-color: var(--bela); outline-offset: 3px; }
+</style>
