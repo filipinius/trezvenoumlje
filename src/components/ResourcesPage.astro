@@ -2,10 +2,12 @@
 // The whole "Trezvene misli" page. /resursi/ renders it without a category, /resursi/tema/<kategorija>/ with one.
 // Both carry every visible article; a topic page only hides the cards outside its category,
 // so src/scripts/filter.ts has the full set on every page and the chips stay real links without JavaScript.
+// Guides, the books link and the media section belong to the main page only.
 import { KATEGORIJE_CLANAKA, NAZIVI_KATEGORIJA } from '../content/schemas';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getArticles, getVisible } from '../lib/content';
 import { videoObject } from '../lib/jsonld';
+import { buildSeo } from '../lib/seo';
 import { href, isPreview, site } from '../lib/site';
 import ArticleCard from './ArticleCard.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
@@ -35,44 +37,48 @@ const guides = GUIDES.filter((g) => isPreview || g.fajl).map((g) => {
   return { ...g, lead: g.naslov.slice(0, cut), rest: g.naslov.slice(cut) };
 });
 
-const media = await getVisible('mediji');
+const media = kategorija ? [] : await getVisible('mediji');
 
-const path = kategorija ? topicPath(kategorija) : ROOT;
-const title = kategorija ? `Trezvene misli: ${NAZIVI_KATEGORIJA[kategorija]}` : 'Trezvene misli';
-const seo = {
-  title,
-  description: kategorija
-    ? `Tekstovi iz kategorije ${NAZIVI_KATEGORIJA[kategorija]} u rubrici Trezvene misli centra Trezvenoumlje.`
-    : INTRO,
-  path,
-  noindex: kategorija ? shown.length === 0 : false,
-};
+// What each view is called and described as; a chip carries the same title and heading for the in-place filter.
+const view = (k?: Kategorija) => ({
+  title: k ? `Trezvene misli: ${NAZIVI_KATEGORIJA[k]}` : 'Trezvene misli',
+  description: k ? `Tekstovi iz kategorije ${NAZIVI_KATEGORIJA[k]} u rubrici Trezvene misli centra Trezvenoumlje.` : INTRO,
+  path: k ? topicPath(k) : ROOT,
+});
+const { title, path } = view(kategorija);
+const seo = { ...view(kategorija), noindex: kategorija ? shown.length === 0 : false };
 const breadcrumbs = [
   { label: 'Početna', path: '/' },
   { label: 'Trezvene misli', path: ROOT },
   ...(kategorija ? [{ label: NAZIVI_KATEGORIJA[kategorija], path }] : []),
 ];
-// The videos are described once, on the main page.
-const jsonLd = kategorija
-  ? []
-  : media.flatMap(({ data }) => (data.youtubeId ? [videoObject({ ...data, youtubeId: data.youtubeId, path: ROOT }, site)] : []));
+const jsonLd = media.flatMap(({ data }) => (data.youtubeId ? [videoObject({ ...data, youtubeId: data.youtubeId, path: ROOT }, site)] : []));
 
-const chips = [
-  { value: '', label: 'Sve', path: ROOT },
-  ...KATEGORIJE_CLANAKA.map((k) => ({ value: k as string, label: NAZIVI_KATEGORIJA[k], path: topicPath(k) })),
-];
+const chips = [undefined, ...KATEGORIJE_CLANAKA].map((k) => ({
+  value: k ?? '',
+  label: k ? NAZIVI_KATEGORIJA[k] : 'Sve',
+  path: view(k).path,
+  heading: view(k).title,
+  documentTitle: buildSeo(view(k), site).title,
+}));
 ---
 <BaseLayout seo={seo} breadcrumbs={breadcrumbs} renderBreadcrumbs={false} jsonLd={jsonLd}>
   <div data-filter-root data-filter-active={kategorija ? '' : undefined}>
     <section class="hero container">
       <Breadcrumbs items={breadcrumbs} />
-      <h1>{title}</h1>
+      <h1 data-filter-heading>{title}</h1>
       <p class="intro">{INTRO}</p>
-      <nav class="chips" aria-label="Teme">
+      <nav class="chips" aria-label="Filter po temi">
         <ul>
           {chips.map((chip) => (
             <li>
-              <a href={href(chip.path)} data-filter-value={chip.value} aria-current={chip.value === (kategorija ?? '') ? 'true' : undefined}>{chip.label}</a>
+              <a
+                href={href(chip.path)}
+                data-filter-value={chip.value}
+                data-filter-title={chip.documentTitle}
+                data-filter-heading={chip.heading}
+                aria-current={chip.value === (kategorija ?? '') ? 'true' : undefined}
+              >{chip.label}</a>
             </li>
           ))}
         </ul>
@@ -83,11 +89,11 @@ const chips = [
       <div class="article-grid">
         {articles.map((entry) => <ArticleCard entry={entry} heading="h2" hidden={!shown.includes(entry)} />)}
       </div>
-      <p class="empty" data-filter-empty hidden={shown.length > 0}>U ovoj kategoriji još nema objavljenih tekstova.</p>
+      <p class="empty" data-filter-empty aria-live="polite" hidden={shown.length > 0}>U ovoj kategoriji još nema objavljenih tekstova.</p>
     </section>
   </div>
 
-  {guides.length > 0 && (
+  {!kategorija && guides.length > 0 && (
     <section class="band-green" aria-labelledby="vodici-h">
       <div class="container guides">
         <div class="guides-title">
@@ -108,24 +114,29 @@ const chips = [
     </section>
   )}
 
-  <section class="container books" aria-labelledby="knjige-h">
-    <h2 id="knjige-h">Knjige dr Dragana Vukadinovića</h2>
-    <a class="text-link" href={href('/knjige/')}>Knjige i publikacije <span aria-hidden="true">→</span></a>
-  </section>
+  {!kategorija && (
+    <section class="container books" aria-labelledby="knjige-h">
+      <h2 id="knjige-h">Knjige dr Dragana Vukadinovića</h2>
+      <a class="text-link" href={href('/knjige/')}>Knjige i publikacije <span aria-hidden="true">→</span></a>
+    </section>
+  )}
 
-  <section id="mediji" class="band-light" aria-labelledby="mediji-h">
-    <div class="container media">
-      <h2 id="mediji-h">Medijski nastupi</h2>
-      <div class="media-grid">
-        {media.map((entry) => <VideoCard entry={entry} />)}
-        <article class="media-note">
-          <h3>Inicijativa „Trezvenoumlje“ 2020.</h3>
-          <p>Besplatna psihijatrijska podrška putem interneta tokom pandemije, uz značajnu medijsku pažnju.</p>
-          <Text class="media-note-links" value="[Linkovi ka objavama, ako postoje prava]" />
-        </article>
+  {!kategorija && (
+    <section id="mediji" class="band-light" aria-labelledby="mediji-h">
+      <div class="container media">
+        <h2 id="mediji-h">Medijski nastupi</h2>
+        <div class="media-grid">
+          {media.map((entry) => <VideoCard entry={entry} />)}
+          <article class="media-note">
+            <h3>Inicijativa „Trezvenoumlje“ 2020.</h3>
+            <p>Besplatna psihijatrijska podrška putem interneta tokom pandemije, uz značajnu medijsku pažnju.</p>
+            {/* An editorial reminder, not copy: it never reaches a production build. */}
+            {isPreview && <Text class="media-note-links" value="[Linkovi ka objavama, ako postoje prava]" />}
+          </article>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 </BaseLayout>
 
 <script>

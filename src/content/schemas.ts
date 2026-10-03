@@ -68,7 +68,7 @@ export const timSchema = z.object({
   zdravstvenaUloga: z.boolean().default(false), stranica: z.string().optional(), redosled: z.number().int().default(0),
 });
 export const medijSchema = z.object({
-  ...base, naslov: text, slug, medij: text, datum: text, youtubeId: z.string().optional(),
+  ...base, naslov: text, slug, medij: text, datum: text, youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'YouTube ID ima 11 znakova (ne URL)').optional(),
   link: z.string().regex(/^https?:\/\//).optional(), opis: text.optional(),
 });
 export const pitanjeSchema = z.object({

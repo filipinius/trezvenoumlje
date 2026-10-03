@@ -21,6 +21,7 @@ test('topic pages work without JavaScript', async ({ browser }) => {
   await page.getByRole('link', { name: 'Mladi', exact: true }).click();
   await expect(page).toHaveURL(/\/resursi\/tema\/mladi\/$/);
   await expect(page.getByRole('heading', { name: /Kako razgovarati sa mladima/ })).toBeVisible();
+  await expect(page.locator('[data-filter-item]:visible')).toHaveCount(1);
   await ctx.close();
 });
 
@@ -67,16 +68,39 @@ test('guides without a file are not links, books link to their own page', async 
   await expect(page.getByRole('link', { name: 'Knjige i publikacije' })).toHaveAttribute('href', '/trezvenoumlje/knjige/');
 });
 
-test('media section loads nothing from a third party and describes no video without an id', async ({ page }) => {
+test('media section loads nothing from a third party and offers no player without an id', async ({ page }) => {
   const foreign: string[] = [];
   page.on('request', (r) => { if (!r.url().startsWith('http://localhost:4399/')) foreign.push(r.url()); });
   await page.goto('resursi/');
   const media = page.locator('#mediji');
   await expect(media.getByRole('heading', { level: 2 })).toHaveText('Medijski nastupi');
   await expect(media.getByRole('heading', { name: 'Inicijativa „Trezvenoumlje“ 2020.' })).toBeVisible();
-  await expect(media.getByText('Video se učitava tek na klik (YouTube, režim privatnosti).')).toHaveCount(2);
+  // Neither seed entry has a youtubeId or a link: plain cards, nothing that invites a click.
+  await expect(media.getByRole('heading', { name: '[Naslov emisije]' })).toHaveCount(2);
+  await expect(media.getByText('Video se učitava tek na klik (YouTube, režim privatnosti).')).toHaveCount(0);
   await expect(media.getByRole('button')).toHaveCount(0);
+  await expect(media.getByRole('link')).toHaveCount(0);
   const types = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t)['@type']);
   expect(types).not.toContain('VideoObject');
   expect(foreign).toEqual([]);
+});
+
+test('in-place filter keeps the heading and the document title in step with the address', async ({ page }) => {
+  await page.goto('resursi/');
+  await page.getByRole('link', { name: 'Porodica', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trezvene misli: Porodica');
+  await expect(page).toHaveTitle(/Trezvene misli: Porodica/);
+  await page.getByRole('link', { name: 'Sve', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trezvene misli');
+  await expect(page).toHaveTitle('Trezvene misli – Trezvenoumlje');
+  await expect(page).toHaveURL(/\/resursi\/$/);
+});
+
+test('topic page carries only the article list: no guides, books link or media section', async ({ page }) => {
+  await page.goto('resursi/tema/porodica/');
+  await expect(page.locator('#mediji')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Vodiči za preuzimanje' })).toHaveCount(0);
+  await expect(page.locator('main').getByRole('link', { name: 'Knjige i publikacije' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Filter po temi' })).toBeVisible();
+  await expect(page.locator('[data-filter-empty]')).toHaveAttribute('aria-live', 'polite');
 });

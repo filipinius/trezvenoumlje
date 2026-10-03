@@ -3,10 +3,14 @@
 //   a[data-filter-value]        chip; "" selects everything; its href is the page that shows the same selection
 //   [data-filter-item="value"]  item; hidden unless its value is the selected one
 //   [data-filter-empty]         shown only while no item is visible
+// Optional, so the page keeps naming the view its address points at:
+//   chip[data-filter-title]     document title of that view
+//   chip[data-filter-heading]   heading text of that view, written into the root's [data-filter-heading] element
 function initFilter(root: HTMLElement): void {
   const chips = [...root.querySelectorAll<HTMLAnchorElement>('a[data-filter-value]')];
   const items = [...root.querySelectorAll<HTMLElement>('[data-filter-item]')];
   const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
+  const heading = root.querySelector<HTMLElement>('[data-filter-heading]');
 
   for (const chip of chips) {
     chip.addEventListener('click', (e) => {
@@ -27,6 +31,8 @@ function initFilter(root: HTMLElement): void {
       }
       root.toggleAttribute('data-filter-active', value !== '');
       history.replaceState(null, '', chip.href);
+      if (chip.dataset.filterTitle) document.title = chip.dataset.filterTitle;
+      if (heading && chip.dataset.filterHeading) heading.textContent = chip.dataset.filterHeading;
     });
   }
 }

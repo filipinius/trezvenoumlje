@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { b2bSchema, clanakSchema, pitanjeSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
+import { b2bSchema, clanakSchema, medijSchema, pitanjeSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
 import { priceLabel } from '../../src/lib/price';
 
 describe('uslugaSchema', () => {
@@ -50,5 +50,17 @@ describe('b2bSchema', () => {
   test('uvod is optional', () => {
     const entry = { segment: 'Škole i NVO', slug: 'skole-i-nvo', naslov: 'Prevencija koja počinje u učionici', kategorijaPitanja: 'organizacije', status: 'objavljeno' };
     expect(b2bSchema.parse(entry).uvod).toBeUndefined();
+  });
+});
+
+describe('medijSchema', () => {
+  const base = { naslov: 'Emisija', slug: 'emisija', medij: 'Radio', datum: '2025.', status: 'nacrt' };
+  test('accepts an 11-character YouTube id and an entry without one', () => {
+    expect(medijSchema.parse({ ...base, youtubeId: 'abc123XYZ_-' }).youtubeId).toBe('abc123XYZ_-');
+    expect(medijSchema.parse(base).youtubeId).toBeUndefined();
+  });
+  test('rejects a URL or an id of the wrong length', () => {
+    expect(() => medijSchema.parse({ ...base, youtubeId: 'https://www.youtube.com/watch?v=abc123XYZ_-' })).toThrow();
+    expect(() => medijSchema.parse({ ...base, youtubeId: 'abc123XYZ_' })).toThrow();
   });
 });

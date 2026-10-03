@@ -8,7 +8,7 @@ export async function GET() {
     title: 'Trezvene misli – Trezvenoumlje',
     description: 'Stručni i popularno-stručni tekstovi, vodiči i video objašnjenja. Bez senzacionalizma i bez obećanja izlečenja.',
     site: abs('/resursi/'),
-    customData: '<language>sr-Latn</language>',
+    customData: '<language>sr</language>',
     items: articles.map(({ data }) => ({
       title: data.naslov,
       description: data.sazetak,
