@@ -120,7 +120,7 @@ Set in `package.json`: `"type": "module"`, `"private": true`, `"engines": {"node
   "dev": "astro dev",
   "build": "astro build && node scripts/postbuild.mjs",
   "preview": "astro preview",
-  "check": "astro check",
+  "check": "astro check && tsc --noEmit",
   "test": "vitest run",
   "e2e": "playwright test",
   "verify": "npm run check && npm run test && npm run e2e"
@@ -142,6 +142,7 @@ export default defineConfig({
   base: basePath,
   trailingSlash: 'always',
   build: { format: 'directory' },
+  image: { layout: 'constrained' },
   vite: {
     define: {
       'import.meta.env.PUBLIC_SITE_ENV': JSON.stringify(process.env.SITE_ENV ?? 'preview'),
@@ -594,9 +595,10 @@ export const NAZIVI_KATEGORIJA_PITANJA: Record<(typeof KATEGORIJE_PITANJA)[numbe
 };
 export const REZERVISANI_SLUGOVI_CLANAKA = ['tema', 'rss.xml'];
 
+// Optional on purpose (no object-level default: its semantics differ between Zod 3 and 4). Read as `data.seo?.noindex ?? false`.
 export const seoSchema = z.object({
-  naslov: text.optional(), opis: text.optional(), slika: z.string().optional(), noindex: z.boolean().default(false),
-}).default({});
+  naslov: text.optional(), opis: text.optional(), slika: z.string().optional(), noindex: z.boolean().optional(),
+}).optional();
 
 const base = { status, seo: seoSchema, pravnaNapomena: text.optional() };
 
@@ -641,7 +643,7 @@ export const timSchema = z.object({
 });
 export const medijSchema = z.object({
   ...base, naslov: text, slug, medij: text, datum: text, youtubeId: z.string().optional(),
-  link: z.string().url().optional(), opis: text.optional(),
+  link: z.string().regex(/^https?:\/\//).optional(), opis: text.optional(),
 });
 export const pitanjeSchema = z.object({
   status, id: stableId, pitanje: text, odgovor: text, kategorija: z.enum(KATEGORIJE_PITANJA), redosled: z.number().int(),
@@ -731,7 +733,7 @@ Rules for the rest (all values verbatim from the artboards):
 - `programi`: `slug` = artboard `id`; `uIzradi` = artboard `draft`; `status: "objavljeno"` for all except `online` → `"nacrt"`; omit `cena`. `ciljneGrupe`: `trezvena-kuca`→`["porodice"]`, `cist-izbor`→`["mladi"]`, `put-stabilnosti`→`["posle-rehabilitacije"]`, others `[]`.
 - `ciljneGrupe`: `porodice` (naziv "Roditelji i porodice", kategorijeClanaka `["porodica","zavisnosti"]`, kategorijaPitanja `porodica`), `mladi` ("Mladi i adolescenti", `["mladi"]`, `mladi`), `posle-rehabilitacije` ("Posle rehabilitacije", `["oporavak"]`, `posle-rehabilitacije`); `uvod` = the card sentence on Home.
 - `b2b`: `kompanije` — the six modules; module 06 has `status: "nacrt"`. `advokati` — `stavke` = the three bullets, `nije` = the "Šta ova usluga nije" block. `skole-i-nvo` — `stavke` = the five bullets. `kategorijaPitanja`: `organizacije`, `pravni-sektor`, `organizacije`.
-- `clanci`: frontmatter from the `all` array; `slug` = `slugify(naslov)`; use the Resources title "Kako razgovarati sa mladima o alkoholu, drogama i kocki" (Home will read the same entry, which fixes the inconsistency). `autor` verbatim (keep `[Autor]`); no `datum` (artboard shows `[datum]`); `status: "nacrt"`; body = one paragraph `[TEKST ČLANKA ČEKA AUTORA]`. `slika` = file name in `src/assets/img/` (Task 6 copies them), `slikaAlt` = the artboard `img` text without the `Ilustracija: ` prefix.
+- `clanci`: frontmatter from the `all` array; `slug` = `slugify(naslov)`; use the Resources title "Kako razgovarati sa mladima o alkoholu, drogama i kocki" (Home will read the same entry, which fixes the inconsistency). `autor` verbatim (keep `[Autor]`); no `datum` (artboard shows `[datum]`); `status: "nacrt"`; body = one paragraph `[TEKST ČLANKA ČEKA AUTORA]`. `slika` = file name in `src/assets/img/` (Task 6 copies them), `slikaAlt` = the artboard `img` text without the `Ilustracija:` prefix, trimmed (the source has a double space).
 - `knjige`: `pricamo-pricu` (`status: "objavljeno"`, `oznaka: "Novo · 2026."`, `spoljnaStranica: "/pricamo-pricu/"`, `opis` from the card) and `knjiga-1`…`knjiga-4` (`naslov: "[Naslov knjige 1]"` …, `izdavac: "[Izdavač]"`, `godina: "[godina]"`, `isbn: "[—]"`, `status: "nacrt"`).
 - `tim`: three entries from `T`; founder `stranica: "/dr-dragan-vukadinovic/"`, `zdravstvenaUloga: false` for all (the centre provides non-health services), psiholog and partner `status: "nacrt"`, partner `oblik: "kvadrat"`.
 - `mediji`: two placeholder entries (`naslov: "[Naslov emisije]"`, `medij: "[Medij]"`, `datum: "[datum]"`, no `youtubeId`), `status: "nacrt"`.
@@ -850,6 +852,15 @@ test('story ids follow the stable pattern', () => {
   expect(s2.pitanja[0].id).toBe('p02-q1');
   expect(json('nedelje').find((w) => w.n === 1).osvrt.pitanja[4].id).toBe('n01-o5');
 });
+test('week labels and intros carry no stray markers', () => {
+  const weeks = json('nedelje');
+  expect(weeks.find((w) => w.n === 2).oznaka).toBe('druga nedelja');
+  for (const w of weeks) {
+    expect(w.oznaka).toMatch(/nedelja$/);
+    expect(w.uvod.length).toBeGreaterThan(0);
+    expect(JSON.stringify(w)).not.toContain('##');
+  }
+});
 test('every story image file exists', () => {
   for (const s of json('price')) if (s.slika) expect(statSync(join('src/assets/img/price', s.slika)).isFile()).toBe(true);
 });
@@ -869,9 +880,14 @@ mkdirSync('src/content/price', { recursive: true });
 mkdirSync('src/content/nedelje', { recursive: true });
 mkdirSync('src/assets/img/price', { recursive: true });
 
+// The source has two defects: week 2's label is "##" with the real label as the first intro
+// paragraph, and week 8's intro starts with a stray "##".
 for (const w of src.weeks) {
+  let intro = w.intro.filter((p) => p.trim() !== '##');
+  let label = w.label;
+  if (label.trim() === '##') { label = intro[0]; intro = intro.slice(1); }
   const out = {
-    status: 'objavljeno', n: w.n, oznaka: w.label, tema: w.theme, uvod: w.intro,
+    status: 'objavljeno', n: w.n, oznaka: label, tema: w.theme, uvod: intro,
     osvrt: { naslov: w.review.title, napomena: w.review.note,
       pitanja: w.review.qs.map((tekst, i) => ({ id: `n${pad(w.n)}-o${i + 1}`, tekst })) },
   };
@@ -908,7 +924,7 @@ Expected: `Imported 50 stories, 10 weeks.`; all tests pass; no schema errors.
 ### Task 6: Design tokens, fonts, SEO head, JSON-LD and base layout
 
 **Files:**
-- Create: `src/styles/tokens.css`, `src/styles/base.css`, `src/lib/seo.ts`, `src/lib/jsonld.ts`, `src/components/Head.astro`, `src/components/Logo.astro`, `src/layouts/BaseLayout.astro`, `scripts/make-og-default.mjs`, `public/og-default.png`, `public/favicon.svg`, `src/assets/img/*.webp`
+- Create: `src/styles/tokens.css`, `src/styles/base.css`, `src/lib/images.ts`, `src/lib/seo.ts`, `src/lib/jsonld.ts`, `src/components/Head.astro`, `src/components/Logo.astro`, `src/layouts/BaseLayout.astro`, `scripts/make-og-default.mjs`, `public/og-default.png`, `public/favicon.svg`, `src/assets/img/*.webp`
 - Modify: `src/pages/index.astro` (use BaseLayout)
 - Test: `tests/unit/seo.test.ts`, `tests/unit/jsonld.test.ts`, `tests/e2e/head.spec.ts`
 
@@ -920,6 +936,7 @@ Expected: `Imported 50 stories, 10 weeks.`; all tests pass; no schema errors.
   - `buildSeo(input: SeoInput, cfg: EnvConfig): SeoMeta`
   - `clampDescription(text: string, max?: number): string`
   - `jsonld.ts`: `organization(cfg, s)`, `breadcrumbs(items: { label: string; path: string }[], cfg)`, `person(cfg)`, `article(a, cfg)`, `faqPage(items: { pitanje: string; odgovor: string }[])`, `book(b, cfg)`, `videoObject(v, cfg)`, `localBusiness(cfg, s)` — each returns a plain object with `@context` and `@type`.
+  - `src/lib/images.ts`: `getImageAsset(name: string): ImageMetadata` — looks the file up in `import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/**/*.webp', { eager: true })` by path relative to `src/assets/img/` (e.g. `'osnivac.webp'`, `'price/okovani-slon.webp'`) and **throws** when it is missing; `ogImageUrl(name: string): Promise<string>` — `(await getImage({ src: getImageAsset(name), width: 1200, format: 'jpg' })).src` from `astro:assets` (already base-prefixed; `withBase` leaves it unchanged). Every page task renders content images as `<Image src={getImageAsset(name)} alt=… />` and passes `await ogImageUrl(name)` as `seo.image`.
   - `BaseLayout.astro` props: `{ seo: SeoInput; jsonLd?: object[]; breadcrumbs?: { label: string; path: string }[] }`. Renders `<Head>`, a skip link, `<slot name="header" />` placeholder regions filled in Task 7, `<main id="sadrzaj"><slot /></main>`.
 
 - [ ] **Step 1: Failing unit tests**
@@ -1018,7 +1035,7 @@ export function buildSeo(input: SeoInput, cfg: EnvConfig): SeoMeta {
   };
 }
 ```
-`src/lib/jsonld.ts` — pure builders. `organization`: `{ '@context': 'https://schema.org', '@type': 'Organization', name, description: podnaslov, url: absoluteUrl('/', cfg), logo: absoluteUrl('/favicon.svg', cfg) }`. `breadcrumbs`: `BreadcrumbList` with `ListItem { position, name, item }`. `person`: `{ '@type': 'Person', name: 'Dragan Vukadinović', honorificPrefix: 'dr', jobTitle: 'Specijalista psihijatrije, subspecijalista za bolesti zavisnosti', url: absoluteUrl('/dr-dragan-vukadinovic/', cfg), worksFor: { '@type': 'Organization', name: 'Trezvenoumlje' } }`. `article(a)`: `Article` with `headline`, `description`, `author: { '@type': 'Person', name }`, optional `reviewedBy`, `datePublished`/`dateModified` as ISO strings only when the date exists, `mainEntityOfPage`. `faqPage`: as tested. `book(b)`: `Book` with `name`, `author`, and `isbn`/`publisher`/`datePublished` only when the value contains no `[`. `videoObject(v)`: `VideoObject` with `name`, `description`, `embedUrl: https://www.youtube-nocookie.com/embed/<id>`. `localBusiness`: `LocalBusiness` with `name`, `telephone`, `address`, `openingHours`; **returns `null` when `telefon` or `adresa` still contains `[`**.
+`src/lib/jsonld.ts` — pure builders. `organization`: `{ '@context': 'https://schema.org', '@type': 'Organization', name, description: podnaslov, url: absoluteUrl('/', cfg), logo: absoluteUrl('/favicon.svg', cfg) }`. `breadcrumbs`: `BreadcrumbList` with `ListItem { position, name, item }`. `person`: `{ '@type': 'Person', name: 'Dragan Vukadinović', honorificPrefix: 'dr', jobTitle: 'Specijalista psihijatrije, subspecijalista za bolesti zavisnosti', url: absoluteUrl('/dr-dragan-vukadinovic/', cfg), worksFor: { '@type': 'Organization', name: 'Trezvenoumlje' } }`. `article(a)`: `Article` with `headline`, `description`, `author: { '@type': 'Person', name }`, optional `reviewedBy`, `datePublished`/`dateModified` as ISO strings only when the date exists, `mainEntityOfPage`. `faqPage`: as tested; returns `null` for an empty list. `book(b)`: `Book` with `name`, `author`, and `isbn`/`publisher`/`datePublished` only when the value contains no `[`. `videoObject(v)`: `VideoObject` with `name`, `description`, `embedUrl: https://www.youtube-nocookie.com/embed/<id>`. `localBusiness`: `LocalBusiness` with `name`, `telephone`, `address`, `openingHours`; **returns `null` when `telefon` or `adresa` still contains `[`**.
 
 - [ ] **Step 3: Run unit tests** — `npm test` → pass.
 
@@ -1060,12 +1077,11 @@ then: `box-sizing: border-box` reset; `body { margin: 0; font-family: var(--font
 
 - [ ] **Step 5: Images, logo, favicon, default OG image**
 
-Copy from `design-source/assets/` to `src/assets/img/` with these names:
+Copy from `design-source/assets/` to `src/assets/img/` with these names (the "Okovani slon" illustration is already at `price/okovani-slon.webp` from Task 5 — use that one on Home and the book page):
 
 | asset id (prefix) | file |
 |---|---|
 | 3acd3db6 | `osnivac.webp` |
-| eeff6134 | `okovani-slon.webp` |
 | a7aafa5a | `clanak-porodica.webp` |
 | cd5e6f61 | `clanak-mladi.webp` |
 | 750de115 | `clanak-oporavak.webp` |
@@ -1160,7 +1176,7 @@ test('fonts are self-hosted: no request leaves the site origin on load', async (
 - Produces:
   - `NAV: { label: string; path: string }[]` exported from `src/lib/nav.ts`: O nama `/o-nama/`, Usluge `/usluge/`, Programi `/programi/`, Za organizacije `/organizacije/`, Pričamo priču `/pricamo-pricu/`, Trezvene misli `/resursi/`, Knjige `/knjige/`.
   - `<Button href variant="primary|secondary|text">` (renders `<a>`); `<Card>`; `<EmergencyNote compact?>`; `<StatusBadge status>` (renders nothing for `objavljeno`, and nothing at all in production); `<Text value as?>` (renders `markPlaceholders(value)` via `set:html` in preview, plain text in production); `<Breadcrumbs items>`; `<CtaBand title text primary secondary?>`; `<PriceNote prikaz cena?>`.
-  - `<Dialog id title>` with default slot → `<dialog id class="overlay" aria-labelledby="{id}-title">` containing a close button `<button data-dialog-close aria-label="Zatvori">` and `<h2 id="{id}-title">`. Opened by any element with `data-dialog-open="<id>"`.
+  - `<Dialog id title?>` with default slot → `<dialog id class="overlay" aria-labelledby="{id}-title">` containing a close button `<button data-dialog-close aria-label="Zatvori">` and, **only when `title` is given**, `<h2 id="{id}-title">`. Without `title` no heading is rendered and the slotted content must supply the element with id `{id}-title` (the story overlay injects it). Opened by any element with `data-dialog-open="<id>"`.
   - `src/scripts/dialog.ts` exports `openDialog(el: HTMLDialogElement): void`, `closeDialog(el: HTMLDialogElement): void`, `initDialogs(root?: ParentNode): void`.
 
 - [ ] **Step 1: Write the failing e2e test**
@@ -1212,7 +1228,8 @@ Run → FAIL.
 - [ ] **Step 2: Implement components**
 
 Port markup and inline styles from the artboards into scoped `<style>` blocks using tokens:
-- **Header** — from the header of `Home.dc.html`: logo + wordmark linking to `href('/')`, `<nav aria-label="Glavna navigacija">` rendering `NAV`, primary button "Zakažite razgovor". Add `aria-current="page"` to the item whose path prefixes `Astro.url.pathname`.
+- **Markup contract the tests rely on:** exactly one `<nav aria-label="Glavna navigacija">` in the document, containing only the seven `NAV` links (the same element serves desktop and mobile through CSS); the "Zakažite razgovor" CTA appears exactly once inside `<header>` and, like the `tel:`/`mailto:` links, sits outside `<nav>`.
+- **Header** — from the header of `Home.dc.html`: logo + wordmark linking to `href('/')`, `<nav aria-label="Glavna navigacija">` rendering `NAV`, primary button "Zakažite razgovor". Add `aria-current="page"` to the item for which `Astro.url.pathname.startsWith(href(item.path))` (the pathname includes the base).
 - **MobileMenu** — from `HomeMobile.dc.html`: `<button class="menu-toggle" aria-expanded="false" aria-controls="glavni-meni">Meni</button>`; panel under the header containing the nav, the CTA and "Pozovite" (`tel:`) / "Pošaljite e-mail" (`mailto:`) links built from settings (render those two only when the value has no `[`). **Progressive enhancement:** the nav is visible by default; an inline `<script is:inline>document.documentElement.classList.add('js')</script>` in `<head>` enables the collapsed state via `.js .menu-panel:not([data-open]) { display: none }` below 900px. `src/scripts/menu.ts` toggles `data-open` and `aria-expanded`, closes on Escape and on link click.
 - **Footer** — the full footer of `Home.dc.html` on every page: description paragraph, link columns (O nama, Usluge i programi → `/usluge/`, Za organizacije, Trezvene misli, Česta pitanja → `/cesta-pitanja/`), legal links, contact lines from settings through `<Text>`, copyright line, "Centar nije hitna služba."
 - **DevBanner** — rendered only when `isPreview`: a slim bar "Dev pregled · sadržaj i podaci u uglastim zagradama još nisu konačni".
@@ -1257,13 +1274,13 @@ initDialogs();
 ### Task 8: Home page
 
 **Files:**
-- Modify: `src/pages/index.astro`
+- Modify: `src/pages/index.astro`, `tests/e2e/smoke.spec.ts` (remove the `h1` text assertion; keep the URL and `lang` assertions)
 - Create: `src/components/ArticleCard.astro`
 - Test: `tests/e2e/home.spec.ts`
 
 **Interfaces:**
 - Consumes: components (Task 7), `getVisible`, `getSettings` (Task 4), images (Task 6).
-- Produces: `<ArticleCard entry>` — category label, title link to `/resursi/<slug>/`, excerpt, author · date line (through `<Text>`), image with `slikaAlt`.
+- Produces: `<ArticleCard entry>` — category label as plain text (**not a link**, so topic chips stay the only links named after a category), title link to `/resursi/<slug>/`, excerpt, author · date line (through `<Text>`), image with `slikaAlt`.
 
 Source: `design-source/project/Home.dc.html` (desktop) and `HomeMobile.dc.html` (mobile layout). Sections in order: hero (use the default `heroLine`; two buttons: "Zakažite razgovor" → `/kontakt/`, "Pogledajte programe" → `/programi/`; the non-health note; slogan) · founder block ("Pročitajte biografiju →" → `/dr-dragan-vukadinovic/`) · "Kome pomažemo" six cards → `/usluge/porodice/`, `/usluge/mladi/`, `/usluge/posle-rehabilitacije/`, `/organizacije/kompanije/`, `/organizacije/skole-i-nvo/`, `/organizacije/advokati/` · three programs (from `programi` collection: `trezvena-kuca`, `cist-izbor`, `put-stabilnosti`) → `/programi/<slug>/` · "Zašto Trezvenoumlje" · Pričamo priču teaser ("Čitajte priče" → `/pricamo-pricu/price/`, "O knjizi" → `/pricamo-pricu/`) · three latest articles (`porodica`, `mladi`, `oporavak` entries; "Svi resursi →" → `/resursi/`) · closing CTA ("Zakažite razgovor" → `/kontakt/`, "Postavite pitanje" → `/cesta-pitanja/`) · EmergencyNote.
 
@@ -1364,11 +1381,11 @@ Run → FAIL.
 
 **Interfaces:**
 - Consumes: `usluge`, `programi`, `ciljneGrupe`, `clanci`, `pitanja` collections; `faqPage()`; `ArticleCard` (Task 8); `PriceNote`, `CtaBand`, `EmergencyNote` (Task 7).
-- Produces: `<FaqBlock category limit? heading?>` — renders visible questions of the category sorted by `redosled` as `<details id={q.id}><summary>…</summary><p>…</p></details>` plus a link "Sva česta pitanja →" to `/cesta-pitanja/#<category>`; returns nothing if the category has no visible question. Exports nothing else; pages that render a `FaqBlock` must add `faqPage(sameQuestions)` to `jsonLd` using the helper `getFaq(category)` exported from `src/lib/content.ts` (add it: returns visible questions of one category sorted by `redosled`).
+- Produces: `<FaqBlock questions category heading?>` — `questions` is the array the page already fetched with `getFaq(category)`; renders them as `<details id={q.id}><summary>…</summary><p>…</p></details>` plus a link "Sva česta pitanja →" to `/cesta-pitanja/#<category>`; renders nothing when `questions` is empty. Add `getFaq(category)` to `src/lib/content.ts` (visible questions of one category sorted by `redosled`). **Each page emits exactly one `FAQPage` object** built from all questions it shows: `faqPage([...a, ...b])`. Change `faqPage` (Task 6) to return `null` for an empty list so pages can pass it unconditionally. Every `getStaticPaths` in Tasks 10–15 uses `getVisible(...)`, never `getCollection` directly.
 
 Source: `design-source/project/Services.dc.html`.
-- `/usluge/`: breadcrumb, h1 "Usluge za pojedince i porodice", intro, the non-treatment note, three links to the audience pages (cards from Home "Kome pomažemo", first three), list of 7 services each with `id={slug}`, name, meta, description, `PriceNote`, link "Zakažite razgovor →" → `/kontakt/`; the line "Informacije o ceni dobijate pri dogovoru termina." when every price is hidden; link band to `/programi/`; `FaqBlock category="opste"` + `FaqBlock category="privatnost"`; EmergencyNote.
-- `/usluge/[grupa]/` (`getStaticPaths` over `ciljneGrupe`): breadcrumb (Početna / Usluge / naziv), h1 = `naziv`, `uvod`, services whose `ciljneGrupe` include the slug, programs whose `ciljneGrupe` include the slug, up to three articles whose `kategorija` is in `kategorijeClanaka`, `FaqBlock category={kategorijaPitanja}`, `CtaBand`, EmergencyNote. `seo.description` = `uvod`. For `mladi` add the line "Upit šalje roditelj ili staratelj." (verbatim from the contact form option).
+- `/usluge/`: breadcrumb, h1 "Usluge za pojedince i porodice", intro, the non-treatment note, three links to the audience pages (cards from Home "Kome pomažemo", first three), list of 7 services each with `id={slug}`, name, meta, description, `PriceNote`, link "Zakažite razgovor →" → `/kontakt/`; the line "Informacije o ceni dobijate pri dogovoru termina." in `<p data-cena-napomena>` when every price is hidden; link band to `/programi/`; `FaqBlock` for `opste` and `FaqBlock` for `privatnost` (one combined `faqPage`); EmergencyNote.
+- `/usluge/[grupa]/` (`getStaticPaths` over `ciljneGrupe`): breadcrumb (Početna / Usluge / naziv), h1 = `naziv`, `uvod`, services whose `ciljneGrupe` include the slug, programs whose `ciljneGrupe` include the slug, up to three articles whose `kategorija` is in `kategorijeClanaka`, `FaqBlock category={kategorijaPitanja}`, `CtaBand`, EmergencyNote. `seo.description` = `uvod`. For `mladi` add the line "Upit šalje roditelj ili staratelj." (derived from the contact form option "Mladi (upit šalje roditelj ili staratelj)").
 - `/cesta-pitanja/`: h1 "Česta pitanja", one `<section id={category}>` per category in `KATEGORIJE_PITANJA` order with `<h2>` from `NAZIVI_KATEGORIJA_PITANJA`, all visible questions; JSON-LD `faqPage(allVisible)`; CtaBand.
 
 - [ ] **Step 1: Failing test**
@@ -1380,7 +1397,7 @@ test('services page lists 7 services without any price', async ({ page }) => {
   await page.goto('usluge/');
   await expect(page.locator('[data-usluga]')).toHaveCount(7);
   await expect(page.getByRole('main').getByText('RSD')).toHaveCount(0);
-  await expect(page.getByText('Informacije o ceni dobijate pri dogovoru termina.')).toBeVisible();
+  await expect(page.locator('[data-cena-napomena]')).toHaveText('Informacije o ceni dobijate pri dogovoru termina.');
 });
 
 test('FAQ opens in place and the page carries matching FAQPage data', async ({ page }) => {
@@ -1504,13 +1521,13 @@ Run → FAIL.
 
 **Interfaces:**
 - Consumes: `clanci`, `mediji`, `ArticleCard`, `Dialog`, `article()`, `videoObject()`, `KATEGORIJE_CLANAKA`, `NAZIVI_KATEGORIJA`.
-- Produces: `src/scripts/filter.ts` — generic in-place filter: container `[data-filter-root]`, chips `a[data-filter-value]` (value `""` = all), items `[data-filter-item="<value>"]`, empty-state element `[data-filter-empty]`. On chip click: `preventDefault`, toggle `hidden` on items, set `aria-current="true"` on the active chip, `history.replaceState(null, '', chip.href)`. Reused in Task 15.
+- Produces: `src/scripts/filter.ts` — generic in-place filter: container `[data-filter-root]`, chips `a[data-filter-value]` (value `""` = all), items `[data-filter-item="<value>"]`, empty-state element `[data-filter-empty]`. On chip click: `preventDefault`, toggle `hidden` on items, set `aria-current="true"` on the active chip, set `data-filter-active` on the root when the value is non-empty and remove it otherwise, `history.replaceState(null, '', chip.href)`. Reused in Task 15.
 
 Source: `design-source/project/Resources.dc.html`.
 - `/resursi/`: h1 "Trezvene misli", intro, topic chips ("Sve" → `/resursi/`, then one per category → `/resursi/tema/<kategorija>/`), all visible articles as `ArticleCard` with `data-filter-item={kategorija}`, empty state "U ovoj kategoriji još nema objavljenih tekstova.", "Vodiči za preuzimanje" (three titles; no PDF exists yet, so render each as a non-link card with a `<StatusBadge status="nacrt">` — do not render dead links), section `id="mediji"` "Medijski nastupi" with `VideoCard`s and the 2020 initiative note. Books are **not** on this page (they live at `/knjige/`); add a link "Knjige i publikacije →".
 - `/resursi/tema/[kategorija]/`: same layout pre-filtered on the server, h1 "Trezvene misli: <naziv kategorije>", same chips with the current one marked; generated for all 7 categories even when empty (shows the empty state). `seo.noindex` when the category has no visible article.
 - `/resursi/[slug]/`: breadcrumb, category link, h1, author line, "Stručni pregled: <recenzent>" when present, dates ("Objavljeno", "Poslednja revizija") when present, image, rendered Markdown body, related articles of the same category, CtaBand, EmergencyNote. JSON-LD `article(...)`, `seo.type: 'article'`, `seo.noindex` when `status !== 'objavljeno'`.
-- `VideoCard` + `video.ts`: a button with the title and "Video se učitava tek na klik (YouTube, režim privatnosti)."; when the entry has `youtubeId`, click opens a `Dialog` and only then inserts `<iframe src="https://www.youtube-nocookie.com/embed/<id>?autoplay=1" title=… allow="autoplay; encrypted-media" allowfullscreen>`; closing the dialog removes the iframe. Without `youtubeId` the card is not a button.
+- `VideoCard` + `video.ts`: a button with the title and "Video se učitava tek na klik (YouTube, režim privatnosti)."; when the entry has `youtubeId`, click opens a `Dialog` and only then inserts `<iframe src="https://www.youtube-nocookie.com/embed/<id>?autoplay=1" title=… allow="autoplay; encrypted-media" allowfullscreen>`; closing the dialog removes the iframe. Without `youtubeId` the card is not a button. (Both seed entries lack `youtubeId`, so there is no e2e for the click path yet; add one when the first real video is entered.)
 - `rss.xml.ts`: `@astrojs/rss` feed of visible articles with `pubDate` only when `datum` exists; item links absolute and base-aware.
 
 - [ ] **Step 1: Failing test**
@@ -1610,7 +1627,7 @@ Run → FAIL.
 
 Sources: `Book.dc.html`, `Stories.dc.html`, `StoryMobile.dc.html`.
 - `/pricamo-pricu/`: everything in `Book.dc.html` in order; "Čitajte priče" / "Sve priče →" / "Biblioteka priča →" → `/pricamo-pricu/price/`; "Pročitajte celu priču" → `/pricamo-pricu/okovani-slon/`; "Kako do knjige" and "Pročitajte sažetak" open Dialogs with the artboard text; "Za ustanove i NVO →" → `/kontakt/` (Dnevnik terapeuta itself is never published); the ten-week list comes from `nedelje` + `price`. JSON-LD `book()`. `FaqBlock category="pricamo-pricu"`.
-- `/pricamo-pricu/price/`: h1 "Biblioteka priča", intro, quote, week chips ("Sve priče" → `#sve`, then `N. tema` → `#nedelja-N`, `data-filter-value="N"`), ten `<section id="nedelja-N" data-filter-item="N">` each with week label, theme, intro paragraphs, five `StoryCard`s and the review block ("Kraj nedelje", "Moj osvrt: <naslov>", "Pet pitanja za tihi pregled nedelje. Ništa se ne upisuje i ne čuva.", button "Otvorite osvrt →" opening `<Dialog id="osvrt-N">` with the five questions as `<li data-question-id>` and "Odgovore zapišite za sebe, na papiru. Sajt ih ne prikuplja."). The review dialogs contain **no** input, textarea or form. One empty `<Dialog id="story-dialog">` at the end of the page.
+- `/pricamo-pricu/price/`: h1 "Biblioteka priča", intro, quote, week chips ("Sve priče" → `#sve`, then `N. tema` → `#nedelja-N`, `data-filter-value="N"`), ten `<section id="nedelja-N" data-filter-item="N">` each with week label, theme, intro paragraphs, five `StoryCard`s and the review block ("Kraj nedelje", "Moj osvrt: <naslov>", "Pet pitanja za tihi pregled nedelje. Ništa se ne upisuje i ne čuva.", button "Otvorite osvrt →" opening `<Dialog id="osvrt-N">` with the five questions as `<li data-question-id>` and "Odgovore zapišite za sebe, na papiru. Sajt ih ne prikuplja."). The review dialogs contain **no** input, textarea or form. One `<Dialog id="story-dialog">` **without `title`** at the end of the page, containing only `<div data-story-slot></div>`.
 - `/pricamo-pricu/[slug]/` (50 pages): breadcrumb, `StoryArticle headingLevel={1}`, link "← Biblioteka priča". `seo.title` = story title; `seo.description` = `clampDescription(podnaslov + ' ' + tekst[0])`; `seo.image` = story image when present; `seo.type: 'article'`.
 - `story-overlay.ts` (library page only):
 ```ts
@@ -1846,12 +1863,12 @@ test('valid submit shows the confirmation in place and sends no request', async 
   const sent: string[] = [];
   await page.goto('kontakt/');
   page.on('request', (r) => { if (r.method() !== 'GET') sent.push(r.url()); });
-  await page.getByLabel(/Ime ili inicijali/).fill('M. P.');
+  await page.getByLabel(/Ime ili inicijali/).fill('Mila');
   await page.getByLabel(/Telefon ili e-mail/).fill('+381 64 123-45-67');
   await page.getByLabel(/Upoznat\/a sam/).check();
   const submit = page.getByRole('button', { name: 'Pošaljite zahtev' });
   await submit.dblclick();
-  await expect(page.getByRole('heading', { name: 'Hvala, M. P. Zahtev je poslat.' })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Hvala, Mila. Zahtev je poslat.' })).toHaveCount(1);
   await expect(page).toHaveURL(/\/kontakt\/$/);
   expect(sent).toEqual([]);
   await page.getByRole('button', { name: 'Pošaljite novi upit' }).click();
@@ -1877,7 +1894,7 @@ Run → FAIL.
 
 - [ ] **Step 4: Implement the page and script**
 
-Source: `design-source/project/Contact.dc.html`. Left column: h1 "Zakažite razgovor", intro, three steps, "Molimo vas da ne šaljete" list, direct contact from settings, EmergencyNote. Right column: `<form novalidate data-contact-form>` with labelled fields exactly as the artboard (name, contact with hint "Dovoljan je jedan kanal.", select "Tip upita (nije obavezno)" with the six options, textarea with the hint, consent checkbox linking to `/politika-privatnosti/`), a visually hidden honeypot `<input name="website" tabindex="-1" autocomplete="off">` inside a wrapper with `aria-hidden="true"`, submit button, the retention note through `<Text>`. Error messages are `<p id=… hidden>` with an icon and text, linked by `aria-describedby`. Confirmation block `[data-contact-done] hidden` with `tabindex="-1"`, heading "Hvala, <span data-contact-name></span>. Zahtev je poslat.", the two paragraphs, button "Pošaljite novi upit". In preview show "Dev pregled: forma ne šalje podatke." above the form.
+Source: `design-source/project/Contact.dc.html`. JSON-LD: add `localBusiness(site, settings)` (it is `null` until phone and address are filled). Left column: h1 "Zakažite razgovor", intro, three steps, "Molimo vas da ne šaljete" list, direct contact from settings, EmergencyNote. Right column: `<form novalidate data-contact-form>` with labelled fields exactly as the artboard (name, contact with hint "Dovoljan je jedan kanal.", select "Tip upita (nije obavezno)" with the six options, textarea with the hint, consent checkbox linking to `/politika-privatnosti/`), a visually hidden honeypot `<input name="website" tabindex="-1" autocomplete="off">` inside a wrapper with `aria-hidden="true"`, submit button, the retention note through `<Text>`. Error messages are `<p id=… hidden>` with an icon and text, linked by `aria-describedby`. Confirmation block `[data-contact-done] hidden` with `tabindex="-1"`, heading "Hvala, <span data-contact-name></span>. Zahtev je poslat.", the two paragraphs, button "Pošaljite novi upit". In preview show "Dev pregled: forma ne šalje podatke." above the form.
 
 `contact-form.ts`: on submit `preventDefault`; ignore when already submitting; read values; if `isSpam` → show confirmation without calling transport; `validateContact`; on errors toggle `hidden` on each message and `aria-invalid` on each field, focus the first invalid field; on success `await submitContact(values)`, set the name with `textContent`, hide the form, show and focus the confirmation. "Pošaljite novi upit" resets the form and swaps back. The form has no `action` with query parameters and never puts field values in the URL.
 
@@ -2301,9 +2318,10 @@ Expected: no output from either command.
 
 ```bash
 git add -A && git commit -m "ci: deploy preview to GitHub Pages"
-gh repo create trezvenoumlje --public --source=. --remote=origin --push
+gh repo create trezvenoumlje --public --source=. --remote=origin      # no --push: Pages must be enabled before the first run
 gh api -X POST "repos/{owner}/trezvenoumlje/pages" -f build_type=workflow
-gh run watch --exit-status
+git push -u origin main
+sleep 5 && gh run watch --exit-status
 ```
 Expected: the workflow finishes green.
 

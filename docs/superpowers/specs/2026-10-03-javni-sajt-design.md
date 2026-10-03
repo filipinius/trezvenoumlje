@@ -21,7 +21,7 @@ Uspeh znači:
 - Svaka stranica ima jedinstven naslov, opis, kanonsku adresu, sliku za deljenje i strukturirane
   podatke; build pada ako nešto od toga nedostaje.
 - Push na `main` objavljuje novu verziju pregleda bez ručnih koraka.
-- Prelazak na domen je promena dve vrednosti u konfiguraciji.
+- Prelazak na domen je promena tri vrednosti u konfiguraciji (okruženje, adresa sajta, osnovna putanja).
 
 ## 2. Van obima
 
@@ -236,10 +236,11 @@ iz dosijea, ne tehničko ograničenje.
 
 ## 8. Okruženja i objava
 
-Dve vrednosti u okruženju određuju ponašanje:
+Tri vrednosti u okruženju određuju ponašanje:
 
 | | Dev pregled (GitHub Pages) | Produkcija (domen) |
 |---|---|---|
+| `SITE_ENV` | `preview` | `production` |
 | `SITE_URL` | `https://<nalog>.github.io` | `https://<domen>` |
 | `BASE_PATH` | `/trezvenoumlje/` | `/` |
 | Indeksiranje | `noindex` na svim stranicama, `robots.txt` zabranjuje sve | dozvoljeno |
