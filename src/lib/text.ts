@@ -4,18 +4,18 @@ export function slugify(input: string): string {
   return input
     .replace(/[đĐčćšžČĆŠŽ]/g, (ch) => MAP[ch]!)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
 
 export function hasCyrillic(input: string): boolean {
-  return /[Ѐ-ӿ]/.test(input);
+  return /[\u0400-\u04ff]/.test(input);
 }
 
-// [..] not preceded by "!" or "]" and not followed by "(" or "[" → not a Markdown link/image/reference.
-const PLACEHOLDER = /(?<![!\]])\[[^\]\n]+\](?![(\[])/g;
+// [..] not preceded by "!" or "]" and not followed by "(", "[" or ":" → not a Markdown link/image/reference.
+const PLACEHOLDER = /(?<![!\]])\[[^\]\n]+\](?![(\[:])/g;
 
 export function findPlaceholders(input: string): string[] {
   return input.match(PLACEHOLDER) ?? [];

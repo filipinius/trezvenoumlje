@@ -39,6 +39,9 @@ describe('findPlaceholders', () => {
   test('ignores Markdown reference links and empty brackets', () => {
     expect(findPlaceholders('Vidi [tekst][1] i []')).toEqual([]);
   });
+  test('ignores Markdown reference-link definitions', () => {
+    expect(findPlaceholders('Vidi [tekst][1].\n\n[1]: https://a.rs/x')).toEqual([]);
+  });
   test('returns empty for plain text', () => { expect(findPlaceholders('Bez zagrada.')).toEqual([]); });
 });
 

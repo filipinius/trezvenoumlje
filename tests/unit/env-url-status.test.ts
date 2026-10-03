@@ -11,6 +11,9 @@ describe('readEnv', () => {
     expect(readEnv({ PUBLIC_SITE_ENV: 'production', SITE: 'https://example.rs/', BASE_URL: 'trezvenoumlje' }))
       .toEqual({ env: 'production', siteUrl: 'https://example.rs', basePath: '/trezvenoumlje/' });
   });
+  test('empty SITE and BASE_URL fall back to defaults', () => {
+    expect(readEnv({ SITE: '', BASE_URL: '' })).toEqual({ env: 'preview', siteUrl: 'http://localhost:4321', basePath: '/' });
+  });
   test('unknown env value falls back to preview (never accidentally indexable)', () => {
     expect(readEnv({ PUBLIC_SITE_ENV: 'prod' }).env).toBe('preview');
   });
@@ -31,6 +34,15 @@ describe('withBase', () => {
   test('does not double-prefix an already prefixed path', () => {
     expect(withBase('/trezvenoumlje/kontakt/', B)).toBe('/trezvenoumlje/kontakt/');
   });
+  test('treats the bare base without trailing slash as already prefixed', () => {
+    expect(withBase('/trezvenoumlje', B)).toBe('/trezvenoumlje');
+  });
+  test('prefixes a different first segment that merely starts with the base name', () => {
+    expect(withBase('/trezvenoumlje-arhiva/', B)).toBe('/trezvenoumlje/trezvenoumlje-arhiva/');
+  });
+  test('passes protocol-relative URLs through', () => {
+    expect(withBase('//cdn.x.rs/a.js', B)).toBe('//cdn.x.rs/a.js');
+  });
   test('rejects a relative path', () => { expect(() => withBase('kontakt/', B)).toThrow(/must start with/); });
 });
 
@@ -38,6 +50,7 @@ test('absoluteUrl joins site, base and path', () => {
   const cfg = { env: 'preview' as const, siteUrl: 'https://x.github.io', basePath: '/trezvenoumlje/' };
   expect(absoluteUrl('/kontakt/', cfg)).toBe('https://x.github.io/trezvenoumlje/kontakt/');
   expect(absoluteUrl('https://a.b/c', cfg)).toBe('https://a.b/c');
+  expect(absoluteUrl('//cdn.x.rs/a.js', cfg)).toBe('//cdn.x.rs/a.js');
 });
 
 describe('status', () => {
