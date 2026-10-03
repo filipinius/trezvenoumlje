@@ -3,11 +3,12 @@
   --plava: #2F546F; --plava-tinta: #E4EBF0;
   --pesak: #EDE6DA; --pesak-svetli: #F7F3EC;
   --bela: #FFFFFF; --tekst: #1C1C1C; --tekst-prigusen: #5A564F; --tekst-sekundarni: #4A4741;
-  --greska: #A3352A; --linija: #E2DACB; --linija-jaka: #8E887E;
+  --greska: #A3352A; --linija: #E2DACB; --linija-jaka: #8E887E; --ph-pozadina: #FFE9A8;
   --font-naslov: 'Montserrat', system-ui, sans-serif;
   --font-tekst: 'Lato', system-ui, sans-serif;
   --font-citat: 'Lora', Georgia, serif;
   --h1-hero: 2.5rem; --h1: 2.125rem; --h2: 1.75rem; --h3: 1.25rem; --uvod: 1.125rem; --tekst-vel: 1rem; --nadnaslov: 0.8125rem;
+  --tekst-mali: 0.9375rem; --tekst-sitan: 0.875rem;
   --radius-s: 10px; --radius-m: 16px; --radius-l: 20px;
   --sirina: 1248px; --gutter: 20px; --razmak-sekcije: 64px;
   --dodir: 48px;

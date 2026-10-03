@@ -78,7 +78,7 @@ img { max-width: 100%; height: auto; }
 .skip-link:focus { transform: none; color: var(--bela); }
 
 /* Unfilled [PLACEHOLDER] values, highlighted in the preview build. */
-mark.ph { background: #FFE9A8; color: var(--tekst); padding: 0 2px; border-radius: 3px; }
+mark.ph { background: var(--ph-pozadina); color: var(--tekst); padding: 0 2px; border-radius: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

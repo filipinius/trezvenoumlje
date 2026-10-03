@@ -1,6 +1,10 @@
 ---
 import '../styles/base.css';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DevBanner from '../components/DevBanner.astro';
+import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
 import { getSettings } from '../lib/content';
 import { breadcrumbs as breadcrumbsLd, organization } from '../lib/jsonld';
 import type { SeoInput } from '../lib/seo';
@@ -19,11 +23,20 @@ const ld = [
 <html lang="sr-Latn">
   <head>
     <Head seo={seo} jsonLd={ld} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body>
     <a class="skip-link" href="#sadrzaj">Preskoči na sadržaj</a>
-    <slot name="header" />
-    <main id="sadrzaj"><slot /></main>
-    <slot name="footer" />
+    <DevBanner />
+    <Header />
+    <main id="sadrzaj">
+      {breadcrumbs && <div class="container"><Breadcrumbs items={breadcrumbs} /></div>}
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/menu.ts';
+      import '../scripts/dialog.ts';
+    </script>
   </body>
 </html>
