@@ -1,7 +1,7 @@
 // @ts-check
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { buildSitemap, checkSite } from './lib/distcheck.mjs';
+import { buildSitemap, checkAssets, checkSite } from './lib/distcheck.mjs';
 
 const DIST = 'dist';
 const production = process.env.SITE_ENV === 'production';
@@ -13,11 +13,13 @@ const basePath = trimmed ? `/${trimmed}/` : '/';
 const walk = (dir) => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const all = walk(DIST).map((p) => relative(DIST, p).split(sep).join('/'));
 const files = new Set(all);
-const pages = new Map(all.filter((f) => f.endsWith('.html')).map((f) => [f, readFileSync(join(DIST, f), 'utf8')]));
+/** @param {string[]} extensions @returns {Map<string, string>} dist-relative path → content */
+const read = (...extensions) => new Map(all.filter((f) => extensions.some((e) => f.endsWith(e))).map((f) => [f, readFileSync(join(DIST, f), 'utf8')]));
+const pages = read('.html');
 
 writeFileSync(join(DIST, 'sitemap.xml'), buildSitemap(pages, { siteUrl, basePath, production }));
 
-const issues = checkSite(pages, { basePath, production, files });
+const issues = [...checkSite(pages, { basePath, production, files }), ...checkAssets(read('.css', '.js'))];
 if (issues.length) {
   for (const i of issues) console.error(`✗ ${i.path}  ${i.rule}  ${i.detail}`);
   console.error(`\npostbuild: ${issues.length} issue(s) in ${pages.size} pages`);
