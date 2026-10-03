@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { noJsContext } from './helpers';
+import { noJsContext, watchForeign } from './helpers';
 
 test('topic chip filters in place and updates the address', async ({ page }) => {
   await page.goto('resursi/');
@@ -69,9 +69,8 @@ test('guides without a file are not links, books link to their own page', async 
   await expect(page.getByRole('link', { name: 'Knjige i publikacije' })).toHaveAttribute('href', '/trezvenoumlje/knjige/');
 });
 
-test('media section loads nothing from a third party and offers no player without an id', async ({ page }) => {
-  const foreign: string[] = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://localhost:4399/')) foreign.push(r.url()); });
+test('media section loads nothing from a third party and offers no player without an id', async ({ page, baseURL }) => {
+  const foreign = watchForeign(page, baseURL);
   await page.goto('resursi/');
   const media = page.locator('#mediji');
   await expect(media.getByRole('heading', { level: 2 })).toHaveText('Medijski nastupi');

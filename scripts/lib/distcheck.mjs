@@ -28,10 +28,11 @@ function tryDecode(decode, value) {
 }
 
 /** @param {string} srcset @returns {string[]} the URL of every image candidate */
-function srcsetUrls(srcset) {
+export function srcsetUrls(srcset) {
   // A candidate is a run of non-whitespace (the URL, which may itself contain commas, e.g. a data URI),
-  // then an optional descriptor up to the next comma.
-  return [...srcset.matchAll(/\s*(\S+)(?:\s+[^,]*)?(?:,|$)/g)].map((m) => (m[1] ?? '').replace(/,+$/, '')).filter(Boolean);
+  // then an optional descriptor up to the next comma. A URL that ends in a comma has no descriptor:
+  // the comma closes the candidate, and what follows is the next one.
+  return [...srcset.matchAll(/[\s,]*(\S*[^\s,])(?:\s+[^,]*)?/g)].map((m) => m[1] ?? '');
 }
 
 /** @param {string} css @returns {string[]} every `url(...)` and `@import "..."` target */

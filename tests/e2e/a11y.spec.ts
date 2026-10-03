@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { SWEEP_PAGES } from './helpers';
+import { expectedStatus, SWEEP_PAGES } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 /** This project's own rule; WCAG 2.2 AA asks for 24px. */
@@ -25,17 +24,11 @@ async function openDialog(page: Page): Promise<Locator> {
 
 for (const path of SWEEP_PAGES) {
   test(`no WCAG A/AA violations: /${path}`, async ({ page }) => {
-    await page.goto(path);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(expectedStatus(path));
     expect(await violations(page)).toEqual([]);
   });
 }
-
-test('a story page shows its illustration exactly when its data names one', async ({ page }) => {
-  const story = JSON.parse(readFileSync('src/content/price/01-provera-hrabrosti.json', 'utf8')) as { slika?: string };
-  await page.goto('pricamo-pricu/provera-hrabrosti/');
-  await expect(page.locator('a[data-story-nav="prev"]')).toHaveCount(0);
-  await expect(page.getByRole('main').getByRole('img', { name: 'Ilustracija uz priču Provera hrabrosti' })).toHaveCount(story.slika ? 1 : 0);
-});
 
 const OVERLAYS: { name: string; path: string; open: (page: Page) => Promise<void> }[] = [
   { name: 'team member', path: 'o-nama/', open: (page) => page.getByRole('button', { name: /dr Dragan Vukadinović/ }).click() },
@@ -105,7 +98,7 @@ for (const path of ['', 'usluge/', 'pricamo-pricu/price/', 'kontakt/', 'cesta-pi
   test(`interactive targets are at least ${MIN_TARGET}px on mobile: /${path}`, async ({ page, isMobile }) => {
     test.skip(!isMobile, 'touch targets');
     await page.goto(path);
-    const small = await page.evaluate((min) => {
+    const { measured, small } = await page.evaluate((min) => {
       const controls = 'a, button, summary, input, select, textarea, [role="button"]';
       const selector = ['header', 'main', 'footer'].map((area) => `${area} :is(${controls})`).join(', ');
       // WCAG 2.2 exempts a link inside a sentence: its height is the line's.
@@ -114,18 +107,25 @@ for (const path of ['', 'usluge/', 'pricamo-pricu/price/', 'kontakt/', 'cesta-pi
       // What a finger can hit: a checkbox is hit through its label, a card link through the pseudo-element stretched over the card.
       const hitBox = (el: Element) => {
         if (el.matches('input[type="checkbox"], input[type="radio"]') && el.closest('label')) return el.closest('label')!.getBoundingClientRect();
+        // Only a pseudo-element pinned to all four edges of the card covers it.
         const stretched = ['::before', '::after'].some((pseudo) => {
           const style = getComputedStyle(el, pseudo);
-          return style.content !== 'none' && style.position === 'absolute';
+          return style.content !== 'none' && style.position === 'absolute'
+            && [style.top, style.right, style.bottom, style.left].every((edge) => edge === '0px');
         });
         return (stretched && el instanceof HTMLElement && el.offsetParent ? el.offsetParent : el).getBoundingClientRect();
       };
-      return [...document.querySelectorAll(selector)]
+      const targets = [...document.querySelectorAll(selector)]
         .filter((el) => el.checkVisibility({ visibilityProperty: true }) && !el.closest('[aria-hidden="true"]') && !inSentence(el))
-        .map((el) => ({ el, r: hitBox(el) }))
-        .filter(({ r }) => r.width > 0 && (r.height < min || r.width < min))
-        .map(({ el, r }) => `${el.textContent?.trim().replace(/\s+/g, ' ').slice(0, 40) || el.getAttribute('aria-label') || el.id || el.tagName} (${Math.round(r.width)}×${Math.round(r.height)})`);
+        .map((el) => ({ el, r: hitBox(el) }));
+      return {
+        measured: targets.length,
+        small: targets
+          .filter(({ r }) => r.width > 0 && (r.height < min || r.width < min))
+          .map(({ el, r }) => `${el.textContent?.trim().replace(/\s+/g, ' ').slice(0, 40) || el.getAttribute('aria-label') || el.id || el.tagName} (${Math.round(r.width)}×${Math.round(r.height)})`),
+      };
     }, MIN_TARGET);
+    expect(measured).toBeGreaterThan(0);
     expect(small).toEqual([]);
   });
 }

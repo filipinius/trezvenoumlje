@@ -29,7 +29,9 @@ test('valid submit shows the confirmation in place and sends no request', async 
   // Every request from the click on, whatever its method: none may carry what was typed.
   let clicked = false;
   const afterClick: { url: string; body: string }[] = [];
-  page.on('request', (r) => { if (clicked) afterClick.push({ url: decodeURIComponent(r.url()), body: r.postData() ?? '' }); });
+  // An address with a malformed percent-escape is kept as it is: a listener that throws would hide the request.
+  const decoded = (url: string) => { try { return decodeURIComponent(url); } catch { return url; } };
+  page.on('request', (r) => { if (clicked) afterClick.push({ url: decoded(r.url()), body: r.postData() ?? '' }); });
   await page.goto('kontakt/');
   await page.getByLabel(/Ime ili inicijali/).fill(NAME);
   await page.getByLabel(/Telefon ili e-mail/).fill(CONTACT);

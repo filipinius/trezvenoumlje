@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { watchForeign } from './helpers';
 
 test('home has complete, base-aware head metadata and is noindex in preview', async ({ page }) => {
   await page.goto('');
@@ -28,9 +29,8 @@ test('the not-found page names no canonical address', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
 
-test('fonts are self-hosted: no request leaves the site origin on load', async ({ page }) => {
-  const foreign: string[] = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://localhost')) foreign.push(r.url()); });
+test('fonts are self-hosted: no request leaves the site origin on load', async ({ page, baseURL }) => {
+  const foreign = watchForeign(page, baseURL);
   await page.goto('');
   await page.waitForLoadState('networkidle');
   expect(foreign).toEqual([]);

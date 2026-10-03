@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { noJsContext } from './helpers';
+import { countEntries, noJsContext } from './helpers';
+
+// Preview shows the draft members next to the founder: one card per entry.
+const TEAM = countEntries('tim');
 
 test('team overlay opens, traps focus, closes on Escape and returns focus', async ({ page }) => {
   await page.goto('o-nama/');
@@ -21,7 +24,7 @@ test('a card announces its dialog only when the script can open it', async ({ pa
   const ctx = await noJsContext(browser, baseURL);
   const plain = await ctx.newPage();
   await plain.goto('o-nama/');
-  await expect(plain.locator('[data-dialog-open^="tim-"]')).toHaveCount(3);
+  await expect(plain.locator('[data-dialog-open^="tim-"]')).toHaveCount(TEAM);
   await expect(plain.locator('[aria-haspopup]')).toHaveCount(0);
   await ctx.close();
 });
@@ -50,8 +53,7 @@ test('about page shows its sections and links the founder biography', async ({ p
   }
   const founder = page.locator('#osnivac');
   await expect(founder.getByRole('link', { name: /Cela biografija/ })).toHaveAttribute('href', '/trezvenoumlje/dr-dragan-vukadinovic/');
-  // Preview shows the two draft members next to the founder.
-  await expect(page.locator('[data-dialog-open^="tim-"]')).toHaveCount(3);
+  await expect(page.locator('[data-dialog-open^="tim-"]')).toHaveCount(TEAM);
 
   await page.getByRole('button', { name: /dr Dragan Vukadinović/ }).click();
   const dialog = page.getByRole('dialog');

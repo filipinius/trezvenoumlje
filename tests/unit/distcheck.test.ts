@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildSitemap, checkAssets, checkPage, checkSite } from '../../scripts/lib/distcheck.mjs';
+import { buildSitemap, checkAssets, checkPage, checkSite, srcsetUrls } from '../../scripts/lib/distcheck.mjs';
 
 const page = (o: { title?: string; desc?: string; body?: string; canonical?: boolean | string; lang?: string; robots?: string; head?: string } = {}) => `<!doctype html>
 <html lang="${o.lang ?? 'sr-Latn'}"><head>${o.title === '' ? '' : `<title>${o.title ?? 'Naslov – Trezvenoumlje'}</title>`}
@@ -14,6 +14,23 @@ const PREVIEW = { production: false };
 const PRODUCTION = { production: true };
 
 const rules = (issues: { rule: string }[]) => issues.map((i) => i.rule).sort();
+
+describe('srcsetUrls', () => {
+  test.each([
+    ['/a, https://cdn.e.com/b 2x', ['/a', 'https://cdn.e.com/b']],
+    ['/a,\n/b 2x, /c', ['/a', '/b', '/c']],
+    ['/a.webp 1x, /b.webp 2x', ['/a.webp', '/b.webp']],
+    ['  /a.avif 320w ,/b.avif 640w  ', ['/a.avif', '/b.avif']],
+    ['data:image/png;base64,AA,BB 1x, /b.webp 2x', ['data:image/png;base64,AA,BB', '/b.webp']],
+    ['/a', ['/a']],
+    ['', []],
+  ])('%j', (srcset, urls) => { expect(srcsetUrls(srcset)).toEqual(urls); });
+
+  test('a third-party candidate after a candidate without a descriptor is flagged', () => {
+    const body = '<h1>A</h1><img alt="" src="/a" srcset="/a, https://cdn.e.com/b 2x">';
+    expect(checkPage('x', previewPage({ body }), PREVIEW)).toEqual([{ path: 'x', rule: 'third-party', detail: 'https://cdn.e.com/b' }]);
+  });
+});
 
 describe('checkPage', () => {
   test('a clean page has no issues', () => {

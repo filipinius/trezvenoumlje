@@ -1,13 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SWEEP_PAGES } from './helpers';
-
-/** Collects the address of every request that leaves the site's own origin (that of the configured `baseURL`). */
-function watchForeign(page: Page, baseURL: string | undefined): string[] {
-  const origin = new URL(baseURL!).origin;
-  const foreign: string[] = [];
-  page.on('request', (r) => { if (new URL(r.url()).origin !== origin) foreign.push(r.url()); });
-  return foreign;
-}
+import { expectedStatus, SWEEP_PAGES, watchForeign } from './helpers';
 
 const stored = (page: Page) => page.evaluate(() => ({ cookie: document.cookie, local: localStorage.length, session: sessionStorage.length }));
 const NOTHING = { cookie: '', local: 0, session: 0 };
@@ -15,7 +7,8 @@ const NOTHING = { cookie: '', local: 0, session: 0 };
 for (const path of SWEEP_PAGES) {
   test(`no third-party request and no cookie on load: /${path}`, async ({ page, context, baseURL }) => {
     const foreign = watchForeign(page, baseURL);
-    await page.goto(path);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(expectedStatus(path));
     await page.waitForLoadState('networkidle');
     expect(foreign).toEqual([]);
     expect(await context.cookies()).toEqual([]);

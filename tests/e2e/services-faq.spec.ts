@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { countEntries } from './helpers';
 
 test('services page lists 7 services without any price', async ({ page }) => {
   await page.goto('usluge/');
@@ -29,7 +30,7 @@ test('each audience page exists with its own h1 and links back into the site', a
 test('FAQ hub groups questions by category with anchors', async ({ page }) => {
   await page.goto('cesta-pitanja/#privatnost');
   await expect(page.locator('section#privatnost h2')).toHaveText('Privatnost i poverljivost');
-  await expect(page.locator('main details')).toHaveCount(19); // preview shows drafts too
+  await expect(page.locator('main details')).toHaveCount(countEntries('pitanja')); // preview shows drafts too
   await expect(page.locator('details#da-li-su-razgovori-poverljivi')).toBeVisible();
 });
 

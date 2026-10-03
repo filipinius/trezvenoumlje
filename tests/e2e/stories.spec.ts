@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { noJsContext } from './helpers';
+import { noJsContext, readEntry } from './helpers';
 
 const LIB = /\/pricamo-pricu\/price\/(#.*)?$/;
 
@@ -248,3 +248,10 @@ for (const path of ['pricamo-pricu/', 'pricamo-pricu/price/']) {
     expect(await page.evaluate(overflow)).toBeLessThanOrEqual(0);
   });
 }
+
+test('a story page shows its illustration exactly when its data names one', async ({ page }) => {
+  const story = readEntry<{ slika?: string }>('price/01-provera-hrabrosti.json');
+  await page.goto('pricamo-pricu/provera-hrabrosti/');
+  await expect(page.locator('a[data-story-nav="prev"]')).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('img', { name: 'Ilustracija uz priču Provera hrabrosti' })).toHaveCount(story.slika ? 1 : 0);
+});
