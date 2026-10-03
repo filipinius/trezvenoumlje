@@ -31,6 +31,9 @@ a:hover { color: var(--plava); }
 
 img { max-width: 100%; height: auto; }
 
+/* `hidden` must win over any component's own `display`. */
+[hidden] { display: none !important; }
+
 .container {
   max-width: calc(var(--sirina) + 2 * var(--gutter));
   margin-inline: auto;

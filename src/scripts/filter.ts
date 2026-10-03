@@ -1,0 +1,33 @@
+// In-place filter for a list whose chips are real links (the page works without this script).
+//   [data-filter-root]          container; gets data-filter-active while a non-empty value is selected
+//   a[data-filter-value]        chip; "" selects everything; its href is the page that shows the same selection
+//   [data-filter-item="value"]  item; hidden unless its value is the selected one
+//   [data-filter-empty]         shown only while no item is visible
+function initFilter(root: HTMLElement): void {
+  const chips = [...root.querySelectorAll<HTMLAnchorElement>('a[data-filter-value]')];
+  const items = [...root.querySelectorAll<HTMLElement>('[data-filter-item]')];
+  const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
+
+  for (const chip of chips) {
+    chip.addEventListener('click', (e) => {
+      // A modified click (new tab, new window) stays a plain link.
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const value = chip.dataset.filterValue ?? '';
+      let visible = 0;
+      for (const item of items) {
+        const show = value === '' || item.dataset.filterItem === value;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (empty) empty.hidden = visible > 0;
+      for (const other of chips) {
+        if (other === chip) other.setAttribute('aria-current', 'true');
+        else other.removeAttribute('aria-current');
+      }
+      root.toggleAttribute('data-filter-active', value !== '');
+      history.replaceState(null, '', chip.href);
+    });
+  }
+}
+document.querySelectorAll<HTMLElement>('[data-filter-root]').forEach(initFilter);

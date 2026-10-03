@@ -18,3 +18,9 @@ export async function getFaq(category: (typeof KATEGORIJE_PITANJA)[number]) {
     .filter((q) => q.data.kategorija === category)
     .sort((a, b) => a.data.redosled - b.data.redosled);
 }
+/** Visible articles, newest first; undated drafts last, in slug order so the build is repeatable. */
+export async function getArticles() {
+  return (await getVisible('clanci')).sort(
+    (a, b) => (b.data.datum?.getTime() ?? 0) - (a.data.datum?.getTime() ?? 0) || a.data.slug.localeCompare(b.data.slug),
+  );
+}

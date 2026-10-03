@@ -15,8 +15,10 @@ interface Props {
   heading?: 'h2' | 'h3';
   /** `row`: below 700px the card collapses to a thumbnail row with category and title only (HomeMobile). */
   mobile?: 'card' | 'row';
+  /** Rendered but hidden: a filtered list keeps every card in the page so src/scripts/filter.ts can show it. */
+  hidden?: boolean;
 }
-const { entry, heading: Heading = 'h3', mobile = 'card' } = Astro.props;
+const { entry, heading: Heading = 'h3', mobile = 'card', hidden = false } = Astro.props;
 const { naslov, slug, autor, kategorija, sazetak, datum, slika, slikaAlt, status } = entry.data;
 
 const DATE = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -24,7 +26,7 @@ const DATE = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'long',
 const date = datum ? DATE.format(datum) : isPreview ? '[datum]' : null;
 const byline = date ? `${autor} · ${date}` : autor;
 ---
-<article class="article-card" data-filter-item={kategorija} data-mobile={mobile}>
+<article class="article-card" data-filter-item={kategorija} data-mobile={mobile} hidden={hidden}>
   {slika && <Image class="article-image" src={getImageAsset(slika)} alt={slikaAlt ?? ''} width={640} loading="lazy" />}
   <div class="article-body">
     <span class="article-category">{NAZIVI_KATEGORIJA[kategorija]}</span>
