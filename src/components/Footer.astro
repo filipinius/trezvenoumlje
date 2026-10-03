@@ -1,5 +1,6 @@
 ---
 // The same full footer on every page: description, link columns, legal links, contact, emergency line.
+import { contactLinks } from '../lib/contact-links';
 import { getSettings } from '../lib/content';
 import { href } from '../lib/site';
 import Text from './Text.astro';
@@ -17,8 +18,7 @@ const LEGAL_LINKS = [
   { label: 'Uslovi korišćenja', path: '/uslovi-koriscenja/' },
   { label: 'Priroda usluga', path: '/priroda-usluga/' },
 ];
-const tel = settings.telefon.includes('[') ? null : `tel:${settings.telefon.replace(/[^\d+]/g, '')}`;
-const mail = settings.email.includes('[') ? null : `mailto:${settings.email}`;
+const { tel, mailto } = contactLinks(settings);
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -37,7 +37,7 @@ const year = new Date().getFullYear();
       <address class="col contact">
         <Text value={settings.adresa} />
         {tel ? <a href={tel}>{settings.telefon}</a> : <Text value={settings.telefon} />}
-        {mail ? <a href={mail}>{settings.email}</a> : <Text value={settings.email} />}
+        {mailto ? <a href={mailto}>{settings.email}</a> : <Text value={settings.email} />}
         <Text value={settings.facebook} />
       </address>
     </div>

@@ -1,11 +1,10 @@
 ---
 // Toggle + panel around the main nav (default slot). The panel also holds the contact CTA and, on mobile,
 // the direct "call" / "e-mail" links once the settings no longer hold placeholders.
+import { contactLinks } from '../lib/contact-links';
 import { getSettings } from '../lib/content';
 import Button from './Button.astro';
-const { telefon, email } = await getSettings();
-const tel = telefon.includes('[') ? null : `tel:${telefon.replace(/[^\d+]/g, '')}`;
-const mail = email.includes('[') ? null : `mailto:${email}`;
+const { tel, mailto } = contactLinks(await getSettings());
 ---
 <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="glavni-meni" aria-label="Meni">
   <svg class="icon-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -14,10 +13,10 @@ const mail = email.includes('[') ? null : `mailto:${email}`;
 <div id="glavni-meni" class="menu-panel">
   <slot />
   <Button href="/kontakt/" class="menu-cta">Zakažite razgovor</Button>
-  {(tel || mail) && (
+  {(tel || mailto) && (
     <div class="menu-contact">
       {tel && <Button href={tel} variant="secondary">Pozovite</Button>}
-      {mail && <Button href={mail} variant="secondary">Pošaljite e-mail</Button>}
+      {mailto && <Button href={mailto} variant="secondary">Pošaljite e-mail</Button>}
     </div>
   )}
 </div>

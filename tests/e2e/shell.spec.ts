@@ -37,3 +37,21 @@ test('footer has legal links, FAQ link and the emergency note; preview banner is
   await expect(footer).toContainText('Centar nije hitna služba');
   await expect(page.getByText('Dev pregled')).toBeVisible();
 });
+
+test('home renders no breadcrumb trail', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('nav[aria-label="Putanja"]')).toHaveCount(0);
+});
+
+test('at 1280px the header is one row: nav and CTA share a vertical centre', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'desktop navigation');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('');
+  const banner = page.getByRole('banner');
+  const centre = async (box: Promise<{ y: number; height: number } | null>) => { const b = (await box)!; return b.y + b.height / 2; };
+  const cta = await centre(banner.getByRole('link', { name: 'Zakažite razgovor' }).boundingBox());
+  const first = await centre(page.getByRole('navigation', { name: 'Glavna navigacija' }).getByRole('link').first().boundingBox());
+  const last = await centre(page.getByRole('navigation', { name: 'Glavna navigacija' }).getByRole('link').last().boundingBox());
+  expect(Math.abs(cta - first)).toBeLessThanOrEqual(12);
+  expect(Math.abs(last - first)).toBeLessThanOrEqual(1);
+});

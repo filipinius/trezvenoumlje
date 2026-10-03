@@ -36,6 +36,8 @@ const { pathname } = Astro.url;
   .main-nav li + li { border-top: 1px solid var(--linija); }
   .main-nav a { display: block; padding: 14px 0; color: var(--tekst); text-decoration: none; }
   .main-nav a:hover, .main-nav a[aria-current] { color: var(--zelena); }
+  /* Current page: never colour alone. Underlined in the mobile list, a bottom rule in the desktop row. */
+  .main-nav a[aria-current] { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
   /* With JavaScript the header sticks and the panel drops over the page; without it the panel stays in the flow. */
   @media (max-width: 899px) {
@@ -47,14 +49,14 @@ const { pathname } = Astro.url;
     .brand { gap: 12px; }
     .mark-desktop { display: flex; }
     .mark-mobile { display: none; }
-    .main-nav ul { display: flex; flex-wrap: wrap; gap: 4px 26px; font-weight: 500; font-size: var(--tekst-mali); }
+    .main-nav ul { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 1.6vw, 26px); font-weight: 500; font-size: var(--tekst-mali); }
     .main-nav li + li { border-top: 0; }
     .main-nav a { display: inline-block; padding: 10px 0; border-bottom: 2px solid transparent; }
-    .main-nav a[aria-current] { font-weight: 600; border-bottom-color: var(--zelena); }
+    .main-nav a[aria-current] { text-decoration: none; border-bottom-color: var(--zelena); }
     /* Until one row fits (logo + seven items + CTA inside the container), the nav takes a second row under logo and CTA. */
     .main-nav { order: 1; flex: 1 0 100%; }
   }
-  @media (min-width: 1340px) {
+  @media (min-width: 1280px) {
     .main-nav { order: 0; flex: 0 1 auto; }
   }
 </style>

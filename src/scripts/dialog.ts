@@ -6,6 +6,8 @@ export function closeDialog(el: HTMLDialogElement): void {
 }
 export function initDialogs(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('[data-dialog-open]').forEach((trigger) => {
+    if (trigger.dataset.bound) return;
+    trigger.dataset.bound = '1';
     trigger.addEventListener('click', (e) => {
       const target = document.getElementById(trigger.dataset.dialogOpen!);
       if (target instanceof HTMLDialogElement) { e.preventDefault(); openDialog(target); }

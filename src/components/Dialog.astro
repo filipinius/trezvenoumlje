@@ -33,7 +33,8 @@ const { id, title } = Astro.props;
   @keyframes overlay-in { from { opacity: 0; } }
   @media (max-width: 699px) {
     dialog.overlay { width: 100%; max-width: none; height: 100dvh; max-height: none; border-radius: 0; margin: 0; }
-    dialog.overlay .overlay-inner { padding: 24px 20px; }
+    /* Full-screen: the wrapper covers the whole dialog, so a tap below short content is not a backdrop click. */
+    dialog.overlay .overlay-inner { min-height: 100%; padding: 24px 20px; }
     dialog.overlay .overlay-close { margin: -12px -8px 8px 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
