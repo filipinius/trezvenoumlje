@@ -43,3 +43,33 @@ test('expected entry counts', () => {
   expect(json('programi')).toHaveLength(6);
   expect(json('pitanja')).toHaveLength(19);
 });
+test('50 stories in 10 weeks, 5 per week, unique slugs and ids', () => {
+  const stories = json('price');
+  const weeks = json('nedelje');
+  expect(stories).toHaveLength(50);
+  expect(weeks).toHaveLength(10);
+  expect(new Set(stories.map((s) => s.slug)).size).toBe(50);
+  expect(stories.map((s) => s.n).sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+  for (let w = 1; w <= 10; w++) expect(stories.filter((s) => s.nedelja === w), `week ${w}`).toHaveLength(5);
+  const ids = [...stories.flatMap((s) => [s.id, ...s.pitanja.map((q: { id: string }) => q.id)]), ...weeks.flatMap((w) => w.osvrt.pitanja.map((q: { id: string }) => q.id))];
+  expect(new Set(ids).size).toBe(ids.length);
+});
+test('story ids follow the stable pattern', () => {
+  const s2 = json('price').find((s) => s.n === 2);
+  expect(s2.id).toBe('p02');
+  expect(s2.slug).toBe('okovani-slon');
+  expect(s2.pitanja[0].id).toBe('p02-q1');
+  expect(json('nedelje').find((w) => w.n === 1).osvrt.pitanja[4].id).toBe('n01-o5');
+});
+test('week labels and intros carry no stray markers', () => {
+  const weeks = json('nedelje');
+  expect(weeks.find((w) => w.n === 2).oznaka).toBe('druga nedelja');
+  for (const w of weeks) {
+    expect(w.oznaka).toMatch(/nedelja$/);
+    expect(w.uvod.length).toBeGreaterThan(0);
+    expect(JSON.stringify(w)).not.toContain('##');
+  }
+});
+test('every story image file exists', () => {
+  for (const s of json('price')) if (s.slika) expect(statSync(join('src/assets/img/price', s.slika)).isFile()).toBe(true);
+});
