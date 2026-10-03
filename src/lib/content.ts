@@ -24,3 +24,11 @@ export async function getArticles() {
     (a, b) => (b.data.datum?.getTime() ?? 0) - (a.data.datum?.getTime() ?? 0) || a.data.slug.localeCompare(b.data.slug),
   );
 }
+/** Visible stories of "Pričamo priču", in book order. */
+export async function getStories() {
+  return (await getVisible('price')).sort((a, b) => a.data.n - b.data.n);
+}
+/** Visible weeks of "Pričamo priču", in order. */
+export async function getWeeks() {
+  return (await getVisible('nedelje')).sort((a, b) => a.data.n - b.data.n);
+}
