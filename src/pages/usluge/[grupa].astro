@@ -3,10 +3,10 @@
 import type { CollectionEntry } from 'astro:content';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Card from '../../components/Card.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import EmergencyNote from '../../components/EmergencyNote.astro';
 import FaqBlock from '../../components/FaqBlock.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
 import ServiceList from '../../components/ServiceList.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import Text from '../../components/Text.astro';
@@ -14,7 +14,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getFaq, getVisible } from '../../lib/content';
 import { ogImageUrl } from '../../lib/images';
 import { faqPage } from '../../lib/jsonld';
-import { href } from '../../lib/site';
 
 export async function getStaticPaths() {
   return (await getVisible('ciljneGrupe')).map((group) => ({ params: { grupa: group.data.slug }, props: { group } }));
@@ -70,21 +69,7 @@ const faqLd = faqPage(questions.map((q) => q.data));
       <div class="container block">
         <h2 id="programi-h">Programi</h2>
         <div class="program-grid">
-          {programs.map(({ data: p }) => (
-            <Card as="article" class="program-card">
-              <div class="program-top">
-                <span class="program-audience">{p.publika}</span>
-                {p.uIzradi && <span class="program-draft">Sadržaj u izradi</span>}
-                <StatusBadge status={p.status} />
-              </div>
-              <h3>{p.naziv}</h3>
-              <p class="program-text">{p.opis}</p>
-              <dl class="program-facts">
-                <div><dt>Format</dt><Text as="dd" value={p.format} /></div>
-              </dl>
-              <a class="text-link program-link" href={href(`/programi/${p.slug}/`)} aria-label={`Pogledajte program: ${p.naziv}`}>Pogledajte program <span aria-hidden="true">→</span></a>
-            </Card>
-          ))}
+          {programs.map((entry) => <ProgramCard entry={entry} />)}
         </div>
       </div>
     </section>
@@ -118,10 +103,6 @@ const faqLd = faqPage(questions.map((q) => q.data));
   .band-light { background: var(--pesak-svetli); }
   .closing { background: var(--pesak-svetli); }
   .closing :global(.emergency-note) { margin-top: 24px; }
-  .text-link {
-    display: inline-flex; align-items: center; gap: 0.3em; align-self: flex-start; min-height: 44px;
-    font-family: var(--font-naslov); font-weight: 600; font-size: var(--tekst-mali); text-underline-offset: 4px;
-  }
 
   /* Hero */
   .hero { display: flex; flex-direction: column; gap: 18px; padding-block: clamp(24px, 5vw, 64px) 40px; }
@@ -132,18 +113,7 @@ const faqLd = faqPage(questions.map((q) => q.data));
   .block { display: flex; flex-direction: column; gap: 32px; padding-block: clamp(48px, 6vw, 88px); }
   .services { padding-top: 16px; }
 
-  /* Programi: kartica sa stranice Usluge */
   .program-grid { display: flex; flex-wrap: wrap; gap: 20px; }
-  .program-grid .program-card { flex: 1 1 340px; max-width: 620px; gap: 14px; padding: 30px; border: 0; border-radius: var(--radius-m); }
-  .program-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
-  .program-audience { padding: 4px 12px; border-radius: 999px; background: var(--zelena-tinta); color: var(--zelena); font-size: var(--nadnaslov); font-weight: 700; }
-  .program-draft { font-size: var(--nadnaslov); color: var(--tekst-prigusen); }
-  .program-text { color: var(--tekst-sekundarni); }
-  .program-facts { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-top: 14px; border-top: 1px solid var(--linija); font-size: var(--tekst-mali); }
-  .program-facts div { display: flex; justify-content: space-between; gap: 12px; }
-  .program-facts dt { color: var(--tekst-prigusen); }
-  .program-facts :global(dd) { margin: 0; font-weight: 700; text-align: right; }
-  .program-link { margin-top: auto; }
 
   /* Članci */
   .article-grid { display: flex; flex-wrap: wrap; gap: 24px; }
@@ -152,6 +122,5 @@ const faqLd = faqPage(questions.map((q) => q.data));
   @media (max-width: 699px) {
     .hero { padding-bottom: 32px; }
     .block { gap: 22px; }
-    .program-grid .program-card { flex-basis: 100%; padding: 22px; border-radius: 14px; }
   }
 </style>
