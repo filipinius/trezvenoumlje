@@ -2,7 +2,8 @@
 //   [data-filter-root]          container; gets data-filter-active while a non-empty value is selected
 //   a[data-filter-value]        chip; "" selects everything; its href is the page that shows the same selection
 //   [data-filter-item="value"]  item; hidden unless its value is the selected one
-//   [data-filter-empty]         shown only while no item is visible
+//   [data-filter-empty]         shown only while no item is visible; to have it announced, put it inside an
+//                               always-rendered aria-live region (a live region that is itself hidden is unreliable)
 // Optional, so the page keeps naming the view its address points at:
 //   chip[data-filter-title]     document title of that view
 //   chip[data-filter-heading]   heading text of that view, written into the root's [data-filter-heading] element
@@ -10,7 +11,8 @@ function initFilter(root: HTMLElement): void {
   const chips = [...root.querySelectorAll<HTMLAnchorElement>('a[data-filter-value]')];
   const items = [...root.querySelectorAll<HTMLElement>('[data-filter-item]')];
   const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
-  const heading = root.querySelector<HTMLElement>('[data-filter-heading]');
+  // A chip carries data-filter-heading too, and chips may precede the heading.
+  const heading = root.querySelector<HTMLElement>('[data-filter-heading]:not(a[data-filter-value])');
 
   for (const chip of chips) {
     chip.addEventListener('click', (e) => {

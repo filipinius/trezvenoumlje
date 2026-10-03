@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { noJsContext } from './helpers';
 
 test('team overlay opens, traps focus, closes on Escape and returns focus', async ({ page }) => {
   await page.goto('o-nama/');
@@ -12,6 +13,17 @@ test('team overlay opens, traps focus, closes on Escape and returns focus', asyn
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(card).toBeFocused();
+});
+
+test('a card announces its dialog only when the script can open it', async ({ page, browser, baseURL }) => {
+  await page.goto('o-nama/');
+  for (const card of await page.locator('[data-dialog-open^="tim-"]').all()) await expect(card).toHaveAttribute('aria-haspopup', 'dialog');
+  const ctx = await noJsContext(browser, baseURL);
+  const plain = await ctx.newPage();
+  await plain.goto('o-nama/');
+  await expect(plain.locator('[data-dialog-open^="tim-"]')).toHaveCount(3);
+  await expect(plain.locator('[aria-haspopup]')).toHaveCount(0);
+  await ctx.close();
 });
 
 test('team overlay closes on backdrop click', async ({ page, isMobile }) => {

@@ -24,17 +24,27 @@ test('an error disappears once its field is corrected', async ({ page }) => {
 });
 
 test('valid submit shows the confirmation in place and sends no request', async ({ page }) => {
-  const sent: string[] = [];
+  const NAME = 'Milaprovera';
+  const CONTACT = '+381 64 123-45-67';
+  // Every request from the click on, whatever its method: none may carry what was typed.
+  let clicked = false;
+  const afterClick: { url: string; body: string }[] = [];
+  page.on('request', (r) => { if (clicked) afterClick.push({ url: decodeURIComponent(r.url()), body: r.postData() ?? '' }); });
   await page.goto('kontakt/');
-  page.on('request', (r) => { if (r.method() !== 'GET') sent.push(r.url()); });
-  await page.getByLabel(/Ime ili inicijali/).fill('Mila');
-  await page.getByLabel(/Telefon ili e-mail/).fill('+381 64 123-45-67');
+  await page.getByLabel(/Ime ili inicijali/).fill(NAME);
+  await page.getByLabel(/Telefon ili e-mail/).fill(CONTACT);
   await page.getByLabel(/Upoznat\/a sam/).check();
   const submit = page.getByRole('button', { name: 'Pošaljite zahtev' });
+  clicked = true;
   await submit.dblclick();
-  await expect(page.getByRole('heading', { name: 'Hvala, Mila. Zahtev je poslat.' })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: `Hvala, ${NAME}. Zahtev je poslat.` })).toHaveCount(1);
   await expect(page).toHaveURL(/\/kontakt\/$/);
-  expect(sent).toEqual([]);
+  await page.waitForLoadState('networkidle');
+  const digits = CONTACT.replace(/\D/g, '');
+  const leaks = afterClick.filter(({ url, body }) => [url, body].some((text) =>
+    text.includes(NAME) || text.includes(CONTACT) || text.replace(/\D/g, '').includes(digits)));
+  expect(leaks).toEqual([]);
+  expect(afterClick.filter((r) => r.body !== '')).toEqual([]);
   await page.getByRole('button', { name: 'Pošaljite novi upit' }).click();
   await expect(page.getByLabel(/Ime ili inicijali/)).toHaveValue('');
 });
@@ -97,7 +107,14 @@ test.describe('without JavaScript', () => {
     // so the note is checked through the element's text rather than as rendered content.
     const note = await page.locator('[data-contact] noscript').evaluate((el) => el.textContent ?? '');
     expect(note).toContain('Za slanje zahteva potreban je JavaScript. Možete nas kontaktirati i direktno.');
-    expect(note).toContain('kontakt@');
+    // The direct contact is whatever the settings hold: the note carries the same lines as the page's own contact block.
+    // Whichever way the browser holds the <noscript> content (markup as text, or parsed elements), read its address lines.
+    const lines = await page.locator('[data-contact] noscript').evaluate((el) => {
+      const html = el.children.length > 0 ? el.innerHTML : el.textContent ?? '';
+      return [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('address > *')].map((n) => n.textContent);
+    });
+    expect(lines).toHaveLength(2);
+    expect(lines).toEqual((await page.locator('address.direct > :is(a, span)').allTextContents()).slice(0, 2));
     await expect(page.locator('[data-contact-form]')).toBeHidden();
     await expect(page.getByRole('heading', { level: 1, name: 'Zakažite razgovor' })).toBeVisible();
   });

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { noJsContext } from './helpers';
 
 const LIB = /\/pricamo-pricu\/price\/(#.*)?$/;
 
@@ -67,10 +68,10 @@ test('week chip filters the library; review overlay collects nothing', async ({ 
   await expect(dlg.locator('input, textarea, form')).toHaveCount(0);
 });
 
-test('without JavaScript a story card is an ordinary link', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+test('without JavaScript a story card is an ordinary link', async ({ browser, baseURL }) => {
+  const ctx = await noJsContext(browser, baseURL);
   const page = await ctx.newPage();
-  await page.goto('http://localhost:4399/trezvenoumlje/pricamo-pricu/price/');
+  await page.goto('pricamo-pricu/price/');
   await page.getByRole('link', { name: /Okovani slon/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Okovani slon');
   await ctx.close();
@@ -117,6 +118,18 @@ test('overlay: title is a second-level heading, neighbours are named, the page l
   await expect(page).toHaveURL(LIB);
   await expect(page).toHaveTitle(/Biblioteka priča/);
   await expect(card).toBeFocused();
+});
+
+test('overlay: one second-level heading, sections one level below, the title of the story page', async ({ page }) => {
+  await page.goto('pricamo-pricu/price/');
+  await page.getByRole('link', { name: /Okovani slon/ }).click();
+  const dlg = page.getByRole('dialog', { name: 'Okovani slon' });
+  await expect(dlg.locator('h2')).toHaveCount(1);
+  await expect(dlg.locator('h3')).toHaveText(['Pitanja za razmišljanje', 'Poruka za dan', 'Mali zadatak']);
+  const inOverlay = await page.title();
+  await page.goto('pricamo-pricu/okovani-slon/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Okovani slon');
+  expect(inOverlay).toBe(await page.title());
 });
 
 test('Forward after closing the overlay shows the story as a full page', async ({ page }) => {
@@ -190,10 +203,10 @@ test('an address that names a week opens the library on that week', async ({ pag
   await expect(page.locator('a[data-filter-value="3"]')).toHaveAttribute('aria-current', 'true');
 });
 
-test('without JavaScript a week link shows that week\'s intro and review in the page', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+test('without JavaScript a week link shows that week\'s intro and review in the page', async ({ browser, baseURL }) => {
+  const ctx = await noJsContext(browser, baseURL);
   const page = await ctx.newPage();
-  await page.goto('http://localhost:4399/trezvenoumlje/pricamo-pricu/price/');
+  await page.goto('pricamo-pricu/price/');
   await expect(page.locator('a[data-story-link]:visible')).toHaveCount(50);
   await expect(page.locator('[data-question-id="n03-o1"]')).toBeHidden();
   await page.locator('a[data-filter-value="3"]').click();

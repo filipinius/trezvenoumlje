@@ -71,7 +71,7 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
               </h2>
               {line && <Text class="book-line" value={line} />}
               <StatusBadge status={book.status} />
-              <button type="button" class="book-how" data-dialog-open={dialogId(book.slug)} aria-haspopup="dialog" aria-label={`Kako do knjige: ${book.naslov}`}>
+              <button type="button" class="book-how" data-dialog-open={dialogId(book.slug)} aria-label={`Kako do knjige: ${book.naslov}`}>
                 Kako do knjige <span aria-hidden="true">→</span>
               </button>
               <Dialog id={dialogId(book.slug)} title="Kako do knjige">

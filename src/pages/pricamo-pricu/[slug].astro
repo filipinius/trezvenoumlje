@@ -7,14 +7,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getStories, getWeeks } from '../../lib/content';
 import { ogImageUrl } from '../../lib/images';
 import { href } from '../../lib/site';
-import { BOOK_PATH, LIBRARY_PATH, storyPath } from '../../lib/stories';
+import { BOOK_PATH, LIBRARY_PATH, storyPath, storyTitle } from '../../lib/stories';
 
 export async function getStaticPaths() {
   const stories = await getStories();
   const weeks = await getWeeks();
   return stories.flatMap((story, i) => {
     const week = weeks.find((w) => w.data.n === story.data.nedelja);
-    if (!week) return [];
+    if (!week) throw new Error(`Priča „${story.data.naslov}“ (${story.id}) pripada nedelji ${story.data.nedelja}, koja nije vidljiva: objavite nedelju ili povucite priču.`);
     return [{
       params: { slug: story.data.slug },
       props: { story, week, prev: stories[i - 1], next: stories[i + 1], total: stories.length },
@@ -29,7 +29,7 @@ const path = storyPath(s.slug);
 
 const image = s.seo?.slika ?? (s.slika && `price/${s.slika}`);
 const seo = {
-  title: s.seo?.naslov ?? s.naslov,
+  title: storyTitle(s),
   description: s.seo?.opis ?? `${s.podnaslov} ${s.tekst[0]}`,
   path,
   image: image ? await ogImageUrl(image) : undefined,

@@ -93,7 +93,7 @@ const TYPES = [
 
         <div class="field">
           <label for="kontakt">Telefon ili e-mail <span class="optional">(obavezno)</span></label>
-          <input id="kontakt" name="contact" type="text" inputmode="text" autocomplete="off" maxlength="120" aria-required="true" aria-describedby="kontakt-pomoc" />
+          <input id="kontakt" name="contact" type="text" autocomplete="off" maxlength="120" aria-required="true" aria-describedby="kontakt-pomoc" />
           <span class="hint" id="kontakt-pomoc">Dovoljan je jedan kanal.</span>
           <p class="error" id="kontakt-greska" data-contact-error="contact" hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
@@ -131,9 +131,10 @@ const TYPES = [
           </p>
         </div>
 
-        <p class="error fail" role="alert" data-contact-fail hidden>
+        {/* The text is written in when the alert is shown: an alert that only loses `hidden` is not announced reliably. */}
+        <p class="error fail" role="alert" data-contact-fail data-message="Slanje nije uspelo. Pokušajte ponovo ili nas kontaktirajte direktno." hidden>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
-          <span>Slanje nije uspelo. Pokušajte ponovo ili nas kontaktirajte direktno.</span>
+          <span data-contact-fail-text></span>
         </p>
 
         <button type="submit" class="submit" disabled>Pošaljite zahtev</button>
@@ -209,10 +210,7 @@ const TYPES = [
   }
   select { padding: 0 12px; }
   textarea { padding: 12px 14px; resize: vertical; }
-  /* Field states from the brand sheet: focus is a green 2px frame with a light ring, an error a red 2px frame. */
-  input[type='text']:focus-visible, select:focus-visible, textarea:focus-visible {
-    border-color: var(--zelena); box-shadow: inset 0 0 0 0.5px var(--zelena); outline: 3px solid var(--zelena-tinta); outline-offset: 0;
-  }
+  /* Focus is the global outline, as on the Contact artboard. An error is a red 2px frame. */
   input[type='text'][aria-invalid='true'] { border-color: var(--greska); box-shadow: inset 0 0 0 0.5px var(--greska); }
 
   .error { display: flex; align-items: flex-start; gap: 6px; font-size: var(--tekst-sitan); color: var(--greska); }
@@ -233,7 +231,7 @@ const TYPES = [
   }
   .submit { border: 1.5px solid var(--zelena); background: var(--zelena); color: var(--bela); }
   .submit:hover { border-color: var(--zelena-hover); background: var(--zelena-hover); }
-  .submit:disabled { cursor: default; }
+  .submit:disabled { opacity: 0.55; cursor: not-allowed; }
   .retention { font-size: var(--nadnaslov); color: var(--tekst-prigusen); }
 
   .done { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-block: 16px; }

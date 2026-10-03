@@ -5,8 +5,9 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { getImageAsset } from '../lib/images';
-import { href } from '../lib/site';
-import { storyNumber, storyPath } from '../lib/stories';
+import { buildSeo } from '../lib/seo';
+import { href, site } from '../lib/site';
+import { storyNumber, storyPath, storyTitle } from '../lib/stories';
 import '../styles/story.css';
 
 type Story = CollectionEntry<'price'>;
@@ -15,8 +16,10 @@ const { story, week, prev, next, headingLevel = 1, total = 50 } = Astro.props;
 const s = story.data;
 const Title = `h${headingLevel}` as const;
 const Section = `h${headingLevel + 1}` as 'h2' | 'h3';
+// The document title of the story page: the overlay sets it while it shows this story.
+const documentTitle = buildSeo({ title: storyTitle(s), description: '', path: storyPath(s.slug) }, site).title;
 ---
-<article class="story" data-story data-title={`${s.naslov} – Pričamo priču – Trezvenoumlje`}>
+<article class="story" data-story data-title={documentTitle}>
   <p class="story-meta story-pad">
     <span><strong>{storyNumber(s.n)} / {total}</strong><span class="story-meta-theme"> · {week.data.tema}</span> · {s.dan}</span>
   </p>

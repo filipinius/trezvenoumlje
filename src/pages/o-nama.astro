@@ -96,7 +96,7 @@ const dialogId = (slug: string) => `tim-${slug}`;
         <h2 id="tim-h">Tim</h2>
         <div class="team-grid">
           {team.map(({ data: m }) => (
-            <button type="button" class="member" data-dialog-open={dialogId(m.slug)} aria-haspopup="dialog">
+            <button type="button" class="member" data-dialog-open={dialogId(m.slug)}>
               <Image class:list={['member-photo', { square: m.oblik === 'kvadrat' }]} src={getImageAsset(m.fotografija)} alt="" width={96} height={96} loading="lazy" />
               <span class="member-text">
                 <Text as="strong" class="member-name" value={m.ime} />

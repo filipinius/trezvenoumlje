@@ -17,7 +17,7 @@ const NOTICE = 'Video se učitava tek na klik (YouTube, režim privatnosti).';
 ---
 <article class="video-card">
   {youtubeId && (
-    <button type="button" class="video-poster" data-dialog-open={dialogId} aria-haspopup="dialog">
+    <button type="button" class="video-poster" data-dialog-open={dialogId}>
       <Image class="video-image" src={getImageAsset('video-poster.webp')} alt="" width={640} loading="lazy" />
       <span class="video-play" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>

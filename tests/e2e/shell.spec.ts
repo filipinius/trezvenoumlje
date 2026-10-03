@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { noJsContext } from './helpers';
 
 test('header nav has the seven items and a contact CTA, all under the base path', async ({ page, isMobile }) => {
   test.skip(!!isMobile, 'desktop navigation');
@@ -21,10 +22,10 @@ test('mobile menu toggles, exposes its state and closes on Escape', async ({ pag
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('without JavaScript the navigation links are still reachable on mobile', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+test('without JavaScript the navigation links are still reachable on mobile', async ({ browser, baseURL }) => {
+  const ctx = await noJsContext(browser, baseURL, { viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
-  await page.goto('http://localhost:4399/trezvenoumlje/');
+  await page.goto('');
   await expect(page.getByRole('navigation', { name: 'Glavna navigacija' }).getByRole('link', { name: 'Usluge' })).toBeVisible();
   await ctx.close();
 });

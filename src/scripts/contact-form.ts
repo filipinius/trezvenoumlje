@@ -2,7 +2,8 @@
 //   [data-contact]              wrapper of the form and the confirmation
 //   form[data-contact-form]     fields named name, contact, type, message, consent, website (honeypot)
 //   [data-contact-error="key"]  message for name | contact | consent; shown while that field is invalid
-//   [data-contact-fail]         role="alert" message shown when sending fails
+//   [data-contact-fail]         role="alert" shown when sending fails; its data-message is written into
+//                               [data-contact-fail-text] at that moment, so the alert is announced
 //   [data-contact-done]         confirmation; [data-contact-name] receives the entered name as text
 //   [data-contact-new]          button that brings the empty form back
 import { processContact, validateContact, type ContactErrors, type ContactValues } from '../lib/contact';
@@ -15,9 +16,10 @@ function initContactForm(root: HTMLElement): void {
   const done = root.querySelector<HTMLElement>('[data-contact-done]');
   const nameOut = root.querySelector<HTMLElement>('[data-contact-name]');
   const fail = root.querySelector<HTMLElement>('[data-contact-fail]');
+  const failText = fail?.querySelector<HTMLElement>('[data-contact-fail-text]');
   const again = root.querySelector<HTMLButtonElement>('[data-contact-new]');
   const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (!form || !done || !nameOut || !fail || !again || !submit) return;
+  if (!form || !done || !nameOut || !fail || !failText || !again || !submit) return;
 
   const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const fields = { name: input('name'), contact: input('contact'), consent: input('consent') };
@@ -60,6 +62,7 @@ function initContactForm(root: HTMLElement): void {
     busy = true;
     submit.disabled = true;
     fail.hidden = true;
+    failText.textContent = '';
     const values = read();
     const outcome = await processContact(values, submitContact);
     busy = false;
@@ -72,6 +75,7 @@ function initContactForm(root: HTMLElement): void {
       if (first) fields[first].focus();
     } else if (outcome.status === 'failed') {
       fail.hidden = false;
+      failText.textContent = fail.dataset.message ?? '';
       submit.focus();
     } else {
       nameOut.textContent = values.name.trim();

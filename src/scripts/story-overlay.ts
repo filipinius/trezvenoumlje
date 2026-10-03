@@ -16,7 +16,14 @@ async function load(url: string): Promise<boolean> {
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
     const article = doc.querySelector('article[data-story]');
     if (!article || !dialog || !slot) return false;
-    // The dialog is labelled by this heading; inside the library page the story title is a second-level heading.
+    // Inside the library page the story sits one level lower: its sections become third-level headings first,
+    // then the title the second-level heading that labels the dialog.
+    for (const h2 of article.querySelectorAll('h2')) {
+      const h3 = document.createElement('h3');
+      for (const { name, value } of [...h2.attributes]) h3.setAttribute(name, value);
+      h3.append(...h2.childNodes);
+      h2.replaceWith(h3);
+    }
     const h1 = article.querySelector('h1');
     h1?.replaceWith(Object.assign(document.createElement('h2'), {
       id: 'story-dialog-title', tabIndex: -1, textContent: h1.textContent ?? '',
@@ -41,7 +48,8 @@ async function show(url: string, mode: 'push' | 'replace'): Promise<void> {
 
 document.addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-story-link], #story-dialog a[data-story-nav]');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  // A modified click (new tab, new window, download) stays a plain link.
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
   void show(a.href, a.hasAttribute('data-story-nav') ? 'replace' : 'push');
 });

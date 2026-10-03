@@ -62,7 +62,7 @@ const reviewId = (n: number) => `osvrt-${n}`;
               <span class="nadnaslov">Kraj nedelje</span>
               <h3>Moj osvrt: {week.osvrt.naslov}</h3>
               <p>Pet pitanja za tihi pregled nedelje. Ništa se ne upisuje i ne čuva.</p>
-              <button type="button" data-dialog-open={reviewId(week.n)} aria-haspopup="dialog">Otvorite osvrt <span aria-hidden="true">→</span></button>
+              <button type="button" data-dialog-open={reviewId(week.n)}>Otvorite osvrt <span aria-hidden="true">→</span></button>
             </li>
           </ul>
           {/* Read-only by decision: questions to think about, nothing to fill in. */}

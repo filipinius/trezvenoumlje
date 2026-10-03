@@ -267,8 +267,11 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
   .audience-card h3 a { color: var(--tekst); text-decoration: none; }
   /* The whole card is the click target; the heading link stays the only focusable element. */
   .audience-card h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .audience-card h3 a:focus-visible { outline: none; }
-  .audience-card:has(a:focus-visible) { outline: 3px solid var(--plava); outline-offset: 2px; }
+  /* Focus rings the whole card where :has() exists; elsewhere the link keeps its own outline. */
+  @supports selector(:has(a)) {
+    .audience-card h3 a:focus-visible { outline: none; }
+    .audience-card:has(a:focus-visible) { outline: 3px solid var(--plava); outline-offset: 2px; }
+  }
   .audience-card:hover { border-color: var(--zelena); }
   .audience-text { color: var(--tekst-prigusen); }
   .audience-more { margin-top: auto; font-family: var(--font-naslov); font-weight: 600; font-size: var(--tekst-mali); color: var(--zelena); }

@@ -89,7 +89,10 @@ const chips = [undefined, ...KATEGORIJE_CLANAKA].map((k) => ({
       <div class="article-grid">
         {articles.map((entry) => <ArticleCard entry={entry} heading="h2" hidden={!shown.includes(entry)} />)}
       </div>
-      <p class="empty" data-filter-empty aria-live="polite" hidden={shown.length > 0}>U ovoj kategoriji još nema objavljenih tekstova.</p>
+      {/* The live region is always in the page; only the message inside it is toggled. */}
+      <div aria-live="polite">
+        <p class="empty" data-filter-empty hidden={shown.length > 0}>U ovoj kategoriji još nema objavljenih tekstova.</p>
+      </div>
     </section>
   </div>
 

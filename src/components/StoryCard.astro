@@ -11,12 +11,12 @@ const s = Astro.props.story.data;
 ---
 <a class="story-card" data-story-link href={href(storyPath(s.slug))}>
   {s.slika && <Image class="story-card-image" src={getImageAsset(`price/${s.slika}`)} alt="" width={600} loading="lazy" />}
-  <span class="story-card-body">
+  <div class="story-card-body">
     <span class="story-card-meta"><span class="story-card-num">{storyNumber(s.n)}</span><span>{s.dan}</span></span>
     <h3>{s.naslov}</h3>
     <span class="story-card-question">{s.podnaslov}</span>
     <span class="story-card-source">{s.izvor}</span>
-  </span>
+  </div>
 </a>
 <style>
   .story-card {

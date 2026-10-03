@@ -24,6 +24,7 @@ export async function processContact(
   v: ContactValues,
   send: (values: ContactValues) => Promise<{ ok: boolean }>,
 ): Promise<ContactOutcome> {
+  // A tripped honeypot silently discards the request behind a success message: revisit when a real backend is wired.
   if (isSpam(v)) return { status: 'sent' };
   const { ok, errors } = validateContact(v);
   if (!ok) return { status: 'invalid', errors };

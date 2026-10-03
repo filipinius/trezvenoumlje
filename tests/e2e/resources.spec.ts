@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { noJsContext } from './helpers';
 
 test('topic chip filters in place and updates the address', async ({ page }) => {
   await page.goto('resursi/');
@@ -14,10 +15,10 @@ test('empty topic shows the empty state instead of a blank page', async ({ page 
   await expect(page.getByText('U ovoj kategoriji još nema objavljenih tekstova.')).toBeVisible();
 });
 
-test('topic pages work without JavaScript', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+test('topic pages work without JavaScript', async ({ browser, baseURL }) => {
+  const ctx = await noJsContext(browser, baseURL);
   const page = await ctx.newPage();
-  await page.goto('http://localhost:4399/trezvenoumlje/resursi/');
+  await page.goto('resursi/');
   await page.getByRole('link', { name: 'Mladi', exact: true }).click();
   await expect(page).toHaveURL(/\/resursi\/tema\/mladi\/$/);
   await expect(page.getByRole('heading', { name: /Kako razgovarati sa mladima/ })).toBeVisible();
@@ -102,5 +103,17 @@ test('topic page carries only the article list: no guides, books link or media s
   await expect(page.getByRole('heading', { name: 'Vodiči za preuzimanje' })).toHaveCount(0);
   await expect(page.locator('main').getByRole('link', { name: 'Knjige i publikacije' })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Filter po temi' })).toBeVisible();
-  await expect(page.locator('[data-filter-empty]')).toHaveAttribute('aria-live', 'polite');
+});
+
+test('the empty state is announced from a live region that is always in the page', async ({ page }) => {
+  await page.goto('resursi/');
+  const region = page.locator('[aria-live="polite"]').filter({ has: page.locator('[data-filter-empty]') });
+  const empty = page.locator('[data-filter-empty]');
+  await expect(region).toHaveCount(1);
+  await expect(region).not.toHaveAttribute('hidden');
+  await expect(empty).not.toHaveAttribute('aria-live');
+  await expect(empty).toBeHidden();
+  await page.getByRole('link', { name: 'Pravni sektor', exact: true }).click();
+  await expect(empty).toBeVisible();
+  await expect(region).toHaveText('U ovoj kategoriji još nema objavljenih tekstova.');
 });
