@@ -42,10 +42,24 @@ describe('findPlaceholders', () => {
   test('ignores Markdown reference-link definitions', () => {
     expect(findPlaceholders('Vidi [tekst][1].\n\n[1]: https://a.rs/x')).toEqual([]);
   });
+  test('ignores an indented reference definition', () => {
+    expect(findPlaceholders('   [ref]: https://a.rs')).toEqual([]);
+    expect(findPlaceholders('[1]: /politika-privatnosti/')).toEqual([]);
+  });
+  test('still finds placeholders directly followed by a colon', () => {
+    expect(findPlaceholders('Telefon [TELEFON]: radnim danima')).toEqual(['[TELEFON]']);
+    expect(findPlaceholders('Radno vreme: [DANI]: 9-17')).toEqual(['[DANI]']);
+    expect(findPlaceholders('[IME OSNIVAČA]: biografija')).toEqual(['[IME OSNIVAČA]']);
+  });
   test('returns empty for plain text', () => { expect(findPlaceholders('Bez zagrada.')).toEqual([]); });
 });
 
 describe('markPlaceholders', () => {
+  test('stays consistent with findPlaceholders for definitions and colons', () => {
+    expect(markPlaceholders('[1]: https://a.rs')).toBe('[1]: https://a.rs');
+    expect(markPlaceholders('[1]: <https://a.rs>')).toBe('[1]: &lt;https://a.rs&gt;');
+    expect(markPlaceholders('Telefon [TELEFON]: x')).toBe('Telefon <mark class="ph">[TELEFON]</mark>: x');
+  });
   test('escapes HTML and wraps placeholders', () => {
     expect(markPlaceholders('<b> [TELEFON]')).toBe('&lt;b&gt; <mark class="ph">[TELEFON]</mark>');
   });

@@ -14,8 +14,11 @@ export function hasCyrillic(input: string): boolean {
   return /[\u0400-\u04ff]/.test(input);
 }
 
-// [..] not preceded by "!" or "]" and not followed by "(", "[" or ":" → not a Markdown link/image/reference.
-const PLACEHOLDER = /(?<![!\]])\[[^\]\n]+\](?![(\[:])/g;
+// [..] not preceded by "!" or "]" and not followed by "(" or "[" → not a Markdown link/image/reference use.
+// A reference definition (line start, up to 3 spaces, "]:" then a URL/path target) is excluded too.
+// "&lt;" covers "<" after HTML escaping in markPlaceholders.
+const PLACEHOLDER =
+  /(?<![!\]])(?!(?<=^ {0,3})\[[^\]\n]+\]: *(?:https?:\/\/|\/|<|&lt;|#))\[[^\]\n]+\](?![(\[])/gm;
 
 export function findPlaceholders(input: string): string[] {
   return input.match(PLACEHOLDER) ?? [];
