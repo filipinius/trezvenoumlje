@@ -5,11 +5,13 @@ import ArticleCard from '../../components/ArticleCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import EmergencyNote from '../../components/EmergencyNote.astro';
+import Prose from '../../components/Prose.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import Text from '../../components/Text.astro';
 import { NAZIVI_KATEGORIJA } from '../../content/schemas';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getArticles } from '../../lib/content';
+import { formatDate, isoDate } from '../../lib/date';
 import { getImageAsset, ogImageUrl } from '../../lib/images';
 import { article } from '../../lib/jsonld';
 import { href, site } from '../../lib/site';
@@ -37,7 +39,6 @@ const breadcrumbs = [
   { label: data.naslov, path },
 ];
 
-const DATE = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const { Content } = await render(entry);
 const related = (await getArticles()).filter((a) => a.data.kategorija === data.kategorija && a.id !== entry.id).slice(0, 3);
 ---
@@ -53,9 +54,9 @@ const related = (await getArticles()).filter((a) => a.data.kategorija === data.k
         {data.recenzent && <Text as="p" value={`Stručni pregled: ${data.recenzent}`} />}
         {(data.datum || data.datumRevizije) && (
           <p>
-            {data.datum && <span>Objavljeno: <time datetime={data.datum.toISOString().slice(0, 10)}>{DATE.format(data.datum)}</time></span>}
+            {data.datum && <span>Objavljeno: <time datetime={isoDate(data.datum)}>{formatDate(data.datum)}</time></span>}
             {data.datum && data.datumRevizije && <span aria-hidden="true"> · </span>}
-            {data.datumRevizije && <span>Poslednja revizija: <time datetime={data.datumRevizije.toISOString().slice(0, 10)}>{DATE.format(data.datumRevizije)}</time></span>}
+            {data.datumRevizije && <span>Poslednja revizija: <time datetime={isoDate(data.datumRevizije)}>{formatDate(data.datumRevizije)}</time></span>}
           </p>
         )}
       </div>
@@ -64,7 +65,7 @@ const related = (await getArticles()).filter((a) => a.data.kategorija === data.k
 
     <div class="container body">
       {data.slika && <Image class="image" src={getImageAsset(data.slika)} alt={data.slikaAlt ?? ''} width={820} loading="eager" />}
-      <div class="prose"><Content /></div>
+      <Prose><Content /></Prose>
       {data.pravnaNapomena && <Text as="p" class="legal" value={data.pravnaNapomena} />}
     </div>
   </article>
@@ -108,13 +109,6 @@ const related = (await getArticles()).filter((a) => a.data.kategorija === data.k
 
   .body { display: flex; flex-direction: column; gap: 32px; padding-bottom: clamp(56px, 7vw, 96px); }
   .image { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-m); }
-  .prose { font-size: var(--tekst-vel); overflow-wrap: break-word; }
-  .prose :global(> :first-child) { margin-top: 0; }
-  .prose :global(> :last-child) { margin-bottom: 0; }
-  .prose :global(h2) { margin: 1.8em 0 0.6em; font-size: var(--h3); }
-  .prose :global(h3) { margin: 1.6em 0 0.5em; font-size: var(--tekst-vel); }
-  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 1.1em; }
-  .prose :global(blockquote) { margin: 1.4em 0; padding-left: 20px; border-left: 3px solid var(--zelena); font-family: var(--font-citat); font-style: italic; }
   .legal { margin: 0; font-size: var(--tekst-sitan); color: var(--tekst-prigusen); }
 
   .related { display: flex; flex-direction: column; gap: 28px; padding-bottom: clamp(56px, 7vw, 96px); }
