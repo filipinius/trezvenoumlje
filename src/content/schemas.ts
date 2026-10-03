@@ -63,6 +63,8 @@ export const knjigaSchema = z.object({
   ...base, naslov: text, slug, autor: text, godina: text.optional(), izdavac: text.optional(), isbn: text.optional(),
   korica: z.string().optional(), opis: text.optional(), nabavka: text.optional(), oznaka: text.optional(),
   spoljnaStranica: z.string().optional(), redosled: z.number().int().default(0),
+  // What the "Kako do knjige" overlay lists. `cenaNapomena` is a note on how the price is given, never an amount.
+  izdanje: text.optional(), format: text.optional(), cenaNapomena: text.optional(),
 });
 export const timSchema = z.object({
   ...base, ime: text, slug, uloga: text, kratko: text, bio: text, zadaci: z.array(text),

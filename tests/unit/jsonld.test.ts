@@ -34,13 +34,25 @@ test('article emits dates and reviewer only when present', () => {
   const bare = article(base, cfg);
   expect(bare).toEqual({
     '@context': 'https://schema.org', '@type': 'Article', headline: 'N', description: 'S',
-    author: { '@type': 'Person', name: 'A' }, mainEntityOfPage: 'https://example.rs/resursi/n/',
+    author: { '@type': 'Person', name: 'A' },
+    publisher: { '@type': 'Organization', name: 'Trezvenoumlje', logo: { '@type': 'ImageObject', url: 'https://example.rs/og-default.png' } },
+    mainEntityOfPage: 'https://example.rs/resursi/n/',
   });
   const full = article({ ...base, recenzent: 'R', datum: new Date('2026-01-02T00:00:00Z'), datumRevizije: new Date('2026-02-03T00:00:00Z') }, cfg);
   expect(full).toMatchObject({
     reviewedBy: { '@type': 'Person', name: 'R' },
     datePublished: '2026-01-02T00:00:00.000Z', dateModified: '2026-02-03T00:00:00.000Z',
   });
+});
+test('article carries its image only when given, always a publisher, never a medical type', () => {
+  const base = { naslov: 'N', sazetak: 'S', autor: 'A', path: '/resursi/n/' };
+  const sub = { env: 'preview' as const, siteUrl: 'https://x.github.io', basePath: '/trezvenoumlje/' };
+  expect(article({ ...base, image: 'https://example.rs/_astro/n.jpg' }, cfg).image).toBe('https://example.rs/_astro/n.jpg');
+  expect(article(base, cfg)).not.toHaveProperty('image');
+  expect(article(base, sub).publisher).toEqual({
+    '@type': 'Organization', name: 'Trezvenoumlje', logo: { '@type': 'ImageObject', url: 'https://x.github.io/trezvenoumlje/og-default.png' },
+  });
+  expect(JSON.stringify(article({ ...base, image: 'https://example.rs/_astro/n.jpg' }, cfg))).not.toMatch(/Medical|Physician/);
 });
 test('book drops bibliographic values that are still placeholders', () => {
   const b = book({ naslov: 'K', autor: 'A', isbn: '[ISBN]', izdavac: 'Izdavač', godina: '[GODINA]', path: '/knjige/k/' }, cfg);

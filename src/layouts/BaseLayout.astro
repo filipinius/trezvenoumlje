@@ -5,7 +5,7 @@ import DevBanner from '../components/DevBanner.astro';
 import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
-import { getSettings } from '../lib/content';
+import { assertContentIntegrity, getSettings } from '../lib/content';
 import { breadcrumbs as breadcrumbsLd, organization } from '../lib/jsonld';
 import type { SeoInput } from '../lib/seo';
 import { site } from '../lib/site';
@@ -14,6 +14,7 @@ import { site } from '../lib/site';
 // <Breadcrumbs items> inside its own hero instead of the default strip at the top of <main>.
 interface Props { seo: SeoInput; jsonLd?: object[]; breadcrumbs?: { label: string; path: string }[]; renderBreadcrumbs?: boolean }
 const { seo, jsonLd = [], breadcrumbs, renderBreadcrumbs = true } = Astro.props;
+assertContentIntegrity();
 const settings = await getSettings();
 const ld = [
   organization(site, settings),

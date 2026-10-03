@@ -4,6 +4,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Button from '../components/Button.astro';
 import Text from '../components/Text.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getVisible } from '../lib/content';
 import { getImageAsset, ogImageUrl } from '../lib/images';
 import { person } from '../lib/jsonld';
 import { site } from '../lib/site';
@@ -22,6 +23,9 @@ const breadcrumbs = [
   { label: 'O Trezvenoumlju', path: '/o-nama/' },
   { label: 'Dr Dragan Vukadinović', path: '/dr-dragan-vukadinovic/' },
 ];
+
+// The media section of /resursi/ exists only while a media entry is visible: no link to an anchor that is not there.
+const hasMedia = (await getVisible('mediji')).length > 0;
 
 // Rendered width of the photo; it is never shown wider than this (no upscaling until the real photo arrives).
 const PHOTO_WIDTH = 400;
@@ -64,7 +68,7 @@ const TIMELINE = [
       </ol>
       <div class="actions">
         <Button href="/knjige/" variant="secondary">Knjige i publikacije</Button>
-        <Button href="/resursi/#mediji" variant="secondary">Medijski nastupi</Button>
+        {hasMedia && <Button href="/resursi/#mediji" variant="secondary">Medijski nastupi</Button>}
       </div>
     </div>
   </div>

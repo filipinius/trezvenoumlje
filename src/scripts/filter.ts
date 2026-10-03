@@ -4,6 +4,8 @@
 //   [data-filter-item="value"]  item; hidden unless its value is the selected one
 //   [data-filter-empty]         shown only while no item is visible; to have it announced, put it inside an
 //                               always-rendered aria-live region (a live region that is itself hidden is unreliable)
+//     [data-filter-empty-all]   optional: its text while everything is selected
+//     [data-filter-empty-value] optional: its text while one value is selected
 // Optional, so the page keeps naming the view its address points at:
 //   chip[data-filter-title]     document title of that view
 //   chip[data-filter-heading]   heading text of that view, written into the root's [data-filter-heading] element
@@ -26,7 +28,11 @@ function initFilter(root: HTMLElement): void {
         item.hidden = !show;
         if (show) visible += 1;
       }
-      if (empty) empty.hidden = visible > 0;
+      if (empty) {
+        empty.hidden = visible > 0;
+        const text = value === '' ? empty.dataset.filterEmptyAll : empty.dataset.filterEmptyValue;
+        if (text) empty.textContent = text;
+      }
       for (const other of chips) {
         if (other === chip) other.setAttribute('aria-current', 'true');
         else other.removeAttribute('aria-current');

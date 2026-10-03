@@ -73,3 +73,9 @@ test('week labels and intros carry no stray markers', () => {
 test('every story image file exists', () => {
   for (const s of json('price')) if (s.slika) expect(statSync(join('src/assets/img/price', s.slika)).isFile()).toBe(true);
 });
+test('the 2020 initiative note is a media entry that stays a draft', () => {
+  const note = json('mediji').find((m) => m.slug === 'inicijativa-trezvenoumlje-2020');
+  expect(note).toMatchObject({ status: 'nacrt', naslov: 'Inicijativa „Trezvenoumlje“ 2020.', medij: 'Facebook', datum: '2020.' });
+  expect(note.youtubeId).toBeUndefined();
+  expect(note.link).toBeUndefined();
+});

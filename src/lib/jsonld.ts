@@ -50,6 +50,8 @@ export interface ArticleInput {
   recenzent?: string;
   datum?: Date;
   datumRevizije?: Date;
+  /** Absolute URL of the article's image. */
+  image?: string;
   /** Site path of the article page, e.g. `/resursi/<slug>/`. */
   path: string;
 }
@@ -64,6 +66,12 @@ export function article(a: ArticleInput, cfg: EnvConfig) {
     ...(a.recenzent ? { reviewedBy: { '@type': 'Person' as const, name: a.recenzent } } : {}),
     ...(a.datum ? { datePublished: a.datum.toISOString() } : {}),
     ...(a.datumRevizije ? { dateModified: a.datumRevizije.toISOString() } : {}),
+    ...(a.image ? { image: a.image } : {}),
+    publisher: {
+      '@type': 'Organization' as const,
+      name: BRAND,
+      logo: { '@type': 'ImageObject' as const, url: absoluteUrl('/og-default.png', cfg) },
+    },
     mainEntityOfPage: absoluteUrl(a.path, cfg),
   };
 }

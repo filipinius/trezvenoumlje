@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { b2bSchema, clanakSchema, medijSchema, pitanjeSchema, pravnoSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
+import { b2bSchema, clanakSchema, knjigaSchema, medijSchema, pitanjeSchema, pravnoSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
 import { priceLabel } from '../../src/lib/price';
 
 describe('uslugaSchema', () => {
@@ -81,4 +81,13 @@ describe('medijSchema', () => {
     expect(() => medijSchema.parse({ ...base, youtubeId: 'https://www.youtube.com/watch?v=abc123XYZ_-' })).toThrow();
     expect(() => medijSchema.parse({ ...base, youtubeId: 'abc123XYZ_' })).toThrow();
   });
+});
+
+test('a book may carry its edition, format and price note, and may leave them out', () => {
+  const k = { naslov: 'Pričamo priču', slug: 'pricamo-pricu', autor: 'dr Dragan Vukadinović', status: 'objavljeno' };
+  const bare = knjigaSchema.parse(k);
+  expect([bare.izdanje, bare.format, bare.cenaNapomena]).toEqual([undefined, undefined, undefined]);
+  const full = knjigaSchema.parse({ ...k, izdanje: 'Prvo izdanje', format: '[FORMAT]', cenaNapomena: '[NAPOMENA O CENI]' });
+  expect([full.izdanje, full.format, full.cenaNapomena]).toEqual(['Prvo izdanje', '[FORMAT]', '[NAPOMENA O CENI]']);
+  expect(() => knjigaSchema.parse({ ...k, izdanje: '' })).toThrow();
 });

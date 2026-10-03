@@ -158,9 +158,9 @@ const jsonLd = [book({ ...knjiga.data, path: BOOK_PATH }, site), ...(faqLd ? [fa
         <dl class="book-facts">
           <dt>Naslov</dt><dd class="book-title">Pričamo priču – Radna sveska</dd>
           <dt>Autor</dt><dd>{knjiga.data.autor}</dd>
-          <dt>Izdanje</dt><dd>Verzija 1.2, 2026.</dd>
-          <dt>Format</dt><Text as="dd" value="[ŠTAMPANO / PDF]" />
-          <dt>Cena</dt><Text as="dd" value="[CENA ILI „NA UPIT“]" />
+          {knjiga.data.izdanje && <Fragment><dt>Izdanje</dt><Text as="dd" value={knjiga.data.izdanje} /></Fragment>}
+          {knjiga.data.format && <Fragment><dt>Format</dt><Text as="dd" value={knjiga.data.format} /></Fragment>}
+          {knjiga.data.cenaNapomena && <Fragment><dt>Cena</dt><Text as="dd" value={knjiga.data.cenaNapomena} /></Fragment>}
         </dl>
         <p class="book-note">Ustanove, škole i NVO mogu dobiti i Dnevnik terapeuta uz dogovor o načinu primene.</p>
         <Button href="/kontakt/" class="book-ask">Pošaljite upit</Button>

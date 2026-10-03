@@ -14,7 +14,7 @@ import { getArticles } from '../../lib/content';
 import { formatDate, isoDate } from '../../lib/date';
 import { getImageAsset, ogImageUrl } from '../../lib/images';
 import { article } from '../../lib/jsonld';
-import { href, site } from '../../lib/site';
+import { abs, href, site } from '../../lib/site';
 
 export async function getStaticPaths() {
   return (await getArticles()).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
@@ -42,7 +42,7 @@ const breadcrumbs = [
 const { Content } = await render(entry);
 const related = (await getArticles()).filter((a) => a.data.kategorija === data.kategorija && a.id !== entry.id).slice(0, 3);
 ---
-<BaseLayout seo={seo} breadcrumbs={breadcrumbs} renderBreadcrumbs={false} jsonLd={[article({ ...data, path }, site)]}>
+<BaseLayout seo={seo} breadcrumbs={breadcrumbs} renderBreadcrumbs={false} jsonLd={[article({ ...data, path, image: seo.image && abs(seo.image) }, site)]}>
   <article>
     <header class="hero container">
       <Breadcrumbs items={breadcrumbs} />

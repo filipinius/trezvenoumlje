@@ -75,8 +75,13 @@ test('media section loads nothing from a third party and offers no player withou
   await page.goto('resursi/');
   const media = page.locator('#mediji');
   await expect(media.getByRole('heading', { level: 2 })).toHaveText('Medijski nastupi');
-  await expect(media.getByRole('heading', { name: 'Inicijativa „Trezvenoumlje“ 2020.' })).toBeVisible();
-  // Neither seed entry has a youtubeId or a link: plain cards, nothing that invites a click.
+  // The 2020 initiative is a media entry like the others, a draft until its wording is settled.
+  const note = media.locator('article').filter({ has: page.getByRole('heading', { name: 'Inicijativa „Trezvenoumlje“ 2020.' }) });
+  await expect(note.getByRole('heading', { level: 3 })).toBeVisible();
+  await expect(note.locator('.status-badge[data-status="nacrt"]')).toBeVisible();
+  await expect(media.locator('article')).toHaveCount(3);
+  await expect(media.getByText('[Linkovi ka objavama, ako postoje prava]')).toHaveCount(0);
+  // No entry has a youtubeId or a link: plain cards, nothing that invites a click.
   await expect(media.getByRole('heading', { name: '[Naslov emisije]' })).toHaveCount(2);
   await expect(media.getByText('Video se učitava tek na klik (YouTube, režim privatnosti).')).toHaveCount(0);
   await expect(media.getByRole('button')).toHaveCount(0);
@@ -116,4 +121,8 @@ test('the empty state is announced from a live region that is always in the page
   await page.getByRole('link', { name: 'Pravni sektor', exact: true }).click();
   await expect(empty).toBeVisible();
   await expect(region).toHaveText('U ovoj kategoriji još nema objavljenih tekstova.');
+  // Back on the unfiltered list the message no longer speaks of a category.
+  await page.getByRole('link', { name: 'Sve', exact: true }).click();
+  await expect(empty).toBeHidden();
+  await expect(empty).toHaveText('Još nema objavljenih tekstova.');
 });

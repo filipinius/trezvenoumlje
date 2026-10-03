@@ -2,7 +2,7 @@
 // The whole "Trezvene misli" page. /resursi/ renders it without a category, /resursi/tema/<kategorija>/ with one.
 // Both carry every visible article; a topic page only hides the cards outside its category,
 // so src/scripts/filter.ts has the full set on every page and the chips stay real links without JavaScript.
-// Guides, the books link and the media section belong to the main page only.
+// Guides, the books link and the media section belong to the main page only; the media section needs a visible entry.
 import { KATEGORIJE_CLANAKA, NAZIVI_KATEGORIJA } from '../content/schemas';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getArticles, getVisible } from '../lib/content';
@@ -13,7 +13,6 @@ import { href, isPreview, site } from '../lib/site';
 import ArticleCard from './ArticleCard.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import StatusBadge from './StatusBadge.astro';
-import Text from './Text.astro';
 import VideoCard from './VideoCard.astro';
 
 type Kategorija = (typeof KATEGORIJE_CLANAKA)[number];
@@ -22,6 +21,10 @@ const { kategorija } = Astro.props;
 
 const ROOT = '/resursi/';
 const topicPath = (k: Kategorija) => `${ROOT}tema/${k}/`;
+
+// The artboard sentence speaks of a category; the unfiltered page has none.
+const EMPTY_CATEGORY = 'U ovoj kategoriji još nema objavljenih tekstova.';
+const EMPTY_ALL = 'Još nema objavljenih tekstova.';
 
 const articles = await getArticles();
 const shown = kategorija ? articles.filter((a) => a.data.kategorija === kategorija) : articles;
@@ -91,7 +94,9 @@ const chips = [undefined, ...KATEGORIJE_CLANAKA].map((k) => ({
       </div>
       {/* The live region is always in the page; only the message inside it is toggled. */}
       <div aria-live="polite">
-        <p class="empty" data-filter-empty hidden={shown.length > 0}>U ovoj kategoriji još nema objavljenih tekstova.</p>
+        <p class="empty" data-filter-empty data-filter-empty-all={EMPTY_ALL} data-filter-empty-value={EMPTY_CATEGORY} hidden={shown.length > 0}>
+          {kategorija ? EMPTY_CATEGORY : EMPTY_ALL}
+        </p>
       </div>
     </section>
   </div>
@@ -124,18 +129,12 @@ const chips = [undefined, ...KATEGORIJE_CLANAKA].map((k) => ({
     </section>
   )}
 
-  {!kategorija && (
+  {media.length > 0 && (
     <section id="mediji" class="band-light" aria-labelledby="mediji-h">
       <div class="container media">
         <h2 id="mediji-h">Medijski nastupi</h2>
         <div class="media-grid">
           {media.map((entry) => <VideoCard entry={entry} />)}
-          <article class="media-note">
-            <h3>Inicijativa „Trezvenoumlje“ 2020.</h3>
-            <p>Besplatna psihijatrijska podrška putem interneta tokom pandemije, uz značajnu medijsku pažnju.</p>
-            {/* An editorial reminder, not copy: it never reaches a production build. */}
-            {isPreview && <Text class="media-note-links" value="[Linkovi ka objavama, ako postoje prava]" />}
-          </article>
         </div>
       </div>
       {/* Only this section can hold a player, so only the page that renders it loads the player script. */}
@@ -197,8 +196,4 @@ const chips = [undefined, ...KATEGORIJE_CLANAKA].map((k) => ({
 
   .media { display: flex; flex-direction: column; gap: 24px; padding-block: clamp(48px, 6vw, 80px); }
   .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; }
-  .media-note { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 24px; border-radius: 14px; background: var(--bela); }
-  .media-note h3 { font-size: var(--tekst-vel); line-height: 1.4; }
-  .media-note p { margin: 0; color: var(--tekst-sekundarni); }
-  .media-note-links { font-size: var(--tekst-sitan); color: var(--tekst-prigusen); }
 </style>
