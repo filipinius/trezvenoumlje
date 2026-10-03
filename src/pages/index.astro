@@ -1,4 +1,13 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const seo = {
+  title: 'Trezvenoumlje – centar za prevenciju zavisnosti i podršku porodici',
+  description: 'Centar za prevenciju zavisnosti, podršku porodici i zdravim stilovima života. Edukacija, psihoedukacija i savetodavna podrška.',
+  path: '/',
+  isHome: true,
+};
 ---
-<html lang="sr-Latn"><head><meta charset="utf-8" /><title>Trezvenoumlje</title></head>
-<body><h1>Trezvenoumlje</h1></body></html>
+<BaseLayout seo={seo}>
+  <h1>Trezvenoumlje</h1>
+</BaseLayout>

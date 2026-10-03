@@ -1,0 +1,29 @@
+---
+import '../styles/base.css';
+import Head from '../components/Head.astro';
+import { getSettings } from '../lib/content';
+import { breadcrumbs as breadcrumbsLd, organization } from '../lib/jsonld';
+import type { SeoInput } from '../lib/seo';
+import { site } from '../lib/site';
+
+interface Props { seo: SeoInput; jsonLd?: object[]; breadcrumbs?: { label: string; path: string }[] }
+const { seo, jsonLd = [], breadcrumbs } = Astro.props;
+const settings = await getSettings();
+const ld = [
+  organization(site, settings),
+  ...(breadcrumbs && breadcrumbs.length > 1 ? [breadcrumbsLd(breadcrumbs, site)] : []),
+  ...jsonLd,
+];
+---
+<!doctype html>
+<html lang="sr-Latn">
+  <head>
+    <Head seo={seo} jsonLd={ld} />
+  </head>
+  <body>
+    <a class="skip-link" href="#sadrzaj">Preskoči na sadržaj</a>
+    <slot name="header" />
+    <main id="sadrzaj"><slot /></main>
+    <slot name="footer" />
+  </body>
+</html>
