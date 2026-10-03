@@ -123,8 +123,12 @@ const reviewId = (n: number) => `osvrt-${n}`;
   .week-title h2 { font-size: var(--h3); }
   .week-intro { flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 6px; color: var(--tekst-sekundarni); }
 
-  /* Every week is one row of five on a wide screen; a single week gets the wider cards of the artboard. */
-  .story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  /* Every week is one row of five on a wide screen; a single week gets the wider cards of the artboard.
+     Explicit column counts, never four: five cards in four columns leave one alone in its row. */
+  .story-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 520px) { .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 780px) { .story-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .story-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   .story-grid > li { display: flex; min-width: 0; }
   [data-filter-active] .story-grid { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
   [data-filter-active] .week-title h2 { font-size: var(--h2); }

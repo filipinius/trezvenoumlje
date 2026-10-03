@@ -212,7 +212,7 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
   .nadnaslov { display: block; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .text-link {
-    display: inline-block; align-self: flex-start; padding: 10px 0;
+    display: inline-block; padding: 10px 0;
     font-family: var(--font-naslov); font-weight: 600; text-underline-offset: 4px;
   }
 
@@ -250,6 +250,7 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
   .founder-text { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
   .founder-text p { margin: 0; }
   .founder-lead { font-size: var(--uvod); }
+  .founder-text .text-link { align-self: flex-start; }
   .founder-more { color: var(--tekst-sekundarni); }
   .stats {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;
@@ -277,7 +278,7 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
   .program-grid .program-card { flex: 1 1 320px; gap: 14px; padding: 32px; border: 0; border-radius: var(--radius-m); color: var(--tekst); }
   .program-audience { font-size: var(--tekst-sitan); font-weight: 700; color: var(--plava); }
   .program-text { color: var(--tekst-sekundarni); }
-  .program-link { margin-top: auto; font-size: var(--tekst-mali); }
+  .program-link { align-self: flex-start; margin-top: auto; font-size: var(--tekst-mali); }
 
   /* Zašto Trezvenoumlje */
   .why { display: flex; flex-wrap: wrap; gap: 48px; }

@@ -11,12 +11,15 @@ import { href } from '../lib/site';
 
 const INTRO = 'Trezvenoumlje nastavlja onlajn inicijativu koju je osnivač pokrenuo tokom pandemije COVID-19 i decenije javnog i stručnog rada. Sada postaje centar za prevenciju, edukaciju i podršku porodici, van bolničkog okruženja.';
 
-const seo = { title: 'O nama', description: INTRO, path: '/o-nama/' };
+// The whole intro is too long for a description: its first sentence, verbatim.
+const seo = { title: 'O nama', description: INTRO.slice(0, INTRO.indexOf('. ') + 1), path: '/o-nama/' };
 const breadcrumbs = [
   { label: 'Početna', path: '/' },
   { label: 'O Trezvenoumlju', path: '/o-nama/' },
 ];
 const FOUNDER_PATH = '/dr-dragan-vukadinovic/';
+// Rendered width of the founder photo; it is never shown wider than this (no upscaling until the real photo arrives).
+const PHOTO_WIDTH = 280;
 
 const PHASES = [
   { title: 'Lokalni centar i digitalno prisustvo.', text: ' Prevencija, porodica, edukacija i organizacije.' },
@@ -76,7 +79,7 @@ const dialogId = (slug: string) => `tim-${slug}`;
   </section>
 
   <section id="osnivac" class="container founder" aria-labelledby="osnivac-h">
-    <Image class="founder-photo" src={getImageAsset('osnivac.webp')} alt="dr Dragan Vukadinović" width={280} loading="lazy" />
+    <Image class="founder-photo" src={getImageAsset('osnivac.webp')} alt="dr Dragan Vukadinović" width={PHOTO_WIDTH} style={`max-width: min(100%, ${PHOTO_WIDTH}px)`} loading="lazy" />
     <div class="founder-text">
       <span class="nadnaslov">Osnivač</span>
       <h2 id="osnivac-h">Dr Dragan Vukadinović</h2>
@@ -227,7 +230,7 @@ const dialogId = (slug: string) => `tim-${slug}`;
   @media (max-width: 699px) {
     .hero { padding-bottom: 32px; }
     .founder { align-items: flex-start; }
-    .founder-photo { flex: none; width: 100%; aspect-ratio: 4 / 3; object-position: center 35%; border-radius: var(--radius-m); }
+    .founder-photo { flex: none; width: 100%; margin-inline: auto; aspect-ratio: 4 / 3; object-position: center 35%; border-radius: var(--radius-m); }
     .founder-text { flex-basis: 100%; }
     .member { padding: 20px; gap: 16px; }
     .member-photo { width: 64px; height: 64px; }

@@ -2,11 +2,11 @@
 // The book and the program (Book artboard). The week list comes from the same collections as the library.
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
+import BookCover from '../../components/BookCover.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Button from '../../components/Button.astro';
 import Dialog from '../../components/Dialog.astro';
 import FaqBlock from '../../components/FaqBlock.astro';
-import Logo from '../../components/Logo.astro';
 import Text from '../../components/Text.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getFaq, getStories, getWeeks } from '../../lib/content';
@@ -57,18 +57,12 @@ const jsonLd = [book({ ...knjiga.data, path: BOOK_PATH }, site), ...(faqLd ? [fa
         </div>
       </div>
       <div class="hero-cover">
-        <div class="cover" role="img" aria-label="Korica knjige Pričamo priču">
-          <span class="cover-top">Program narativnih grupa</span>
-          <div class="cover-middle">
-            <Logo size={72} />
-            <span class="cover-title">Pričamo<br />priču</span>
-            <span class="cover-sub">Radna sveska</span>
-          </div>
-          <div class="cover-bottom">
-            <strong>Dragan Vukadinović</strong>
-            <span>Trezvenoumlje · 2026.</span>
-          </div>
-        </div>
+        <BookCover naslov={knjiga.data.naslov} autor="Dragan Vukadinović">
+          <Fragment slot="top">Program narativnih grupa</Fragment>
+          <Fragment slot="title">Pričamo<br />priču</Fragment>
+          <Fragment slot="sub">Radna sveska</Fragment>
+          <Fragment slot="meta">Trezvenoumlje · 2026.</Fragment>
+        </BookCover>
       </div>
     </div>
   </section>
@@ -189,7 +183,7 @@ const jsonLd = [book({ ...knjiga.data, path: BOOK_PATH }, site), ...(faqLd ? [fa
         <p class="author-note">Autor ne veruje previše u velike reči i velike preokrete preko noći. Više veruje u jedan razgovor, jedno dobro pitanje, jedan mali izbor i jednog čoveka kome je baš tog dana nešto bilo važno.</p>
         <p class="author-motto">Ne možemo promeniti sve. Ali ono što možemo, vredi uraditi.</p>
       </div>
-      <Image class="feature-image feature-image-wide" src={getImageAsset('pricamo-pricu-knjiga.webp')} alt="Devojčica vraća morske zvezde u more dok je deda posmatra" width={360} loading="lazy" />
+      <Image class="feature-image feature-image-wide" src={getImageAsset('morske-zvezde.webp')} alt="Devojčica vraća morske zvezde u more dok je deda posmatra" width={360} loading="lazy" />
     </div>
   </section>
 
@@ -222,17 +216,7 @@ const jsonLd = [book({ ...knjiga.data, path: BOOK_PATH }, site), ...(faqLd ? [fa
   .hero :focus-visible { outline-color: var(--bela); outline-offset: 3px; }
 
   .hero-cover { flex: 2 1 320px; min-width: 0; display: flex; justify-content: center; }
-  .cover {
-    width: min(340px, 100%); aspect-ratio: 2 / 3; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 36px 32px 32px 40px; border-radius: 6px 14px 14px 6px; background: var(--pesak-svetli); color: var(--tekst);
-    box-shadow: -10px 0 0 var(--zelena-hover) inset, 0 30px 60px rgb(0 0 0 / 0.35);
-  }
-  .cover-top { font-family: var(--font-naslov); font-weight: 600; font-size: var(--nadnaslov); letter-spacing: 0.16em; text-transform: uppercase; color: var(--plava); }
-  .cover-middle { display: flex; flex-direction: column; gap: 12px; }
-  .cover-title { font-family: var(--font-naslov); font-weight: 700; font-size: var(--h2); line-height: 1.02; color: var(--zelena); }
-  .cover-sub { font-family: var(--font-citat); font-style: italic; }
-  .cover-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 4px 12px; font-size: var(--nadnaslov); }
-  .cover-bottom span { color: var(--tekst-prigusen); }
+  .hero-cover :global(.book-cover) { width: min(340px, 100%); --cover-shadow: 0 30px 60px rgb(0 0 0 / 0.35); }
 
   /* Sections */
   .split { display: flex; flex-wrap: wrap; gap: 32px 72px; padding-block: clamp(56px, 7vw, 104px); }
@@ -315,7 +299,7 @@ const jsonLd = [book({ ...knjiga.data, path: BOOK_PATH }, site), ...(faqLd ? [fa
 
   @media (max-width: 699px) {
     .hero-inner { gap: 36px; }
-    .cover { width: min(240px, 100%); padding: 24px 20px 20px 28px; }
+    .hero-cover :global(.book-cover) { width: min(240px, 100%); }
     .book-facts { grid-template-columns: 1fr; gap: 2px; }
     .book-facts :global(dd) { margin-bottom: 8px; }
     .dialog-eyebrow { top: 24px; left: 20px; right: 64px; }

@@ -23,6 +23,8 @@ const breadcrumbs = [
   { label: 'Dr Dragan Vukadinović', path: '/dr-dragan-vukadinovic/' },
 ];
 
+// Rendered width of the photo; it is never shown wider than this (no upscaling until the real photo arrives).
+const PHOTO_WIDTH = 400;
 const CREDENTIALS = ['specijalista psihijatrije', 'subspecijalista za bolesti zavisnosti', 'autor četiri knjige'];
 const TIMELINE = [
   { year: '1994.', text: 'Lekar u psihijatrijskoj bolnici' },
@@ -35,16 +37,19 @@ const TIMELINE = [
 <BaseLayout seo={seo} jsonLd={[person(site)]} breadcrumbs={breadcrumbs} renderBreadcrumbs={false}>
   <div class="container page">
     <div class="trail"><Breadcrumbs items={breadcrumbs} /></div>
+    {/* The heading comes first in the document at every width; the grid places the photo beside it on a wide screen. */}
+    <div class="title">
+      <span class="nadnaslov">Osnivač</span>
+      <h1>Dr Dragan Vukadinović</h1>
+    </div>
     <div class="aside">
-      <Image class="photo" src={getImageAsset('osnivac.webp')} alt="dr Dragan Vukadinović" width={400} loading="eager" />
+      <Image class="photo" src={getImageAsset('osnivac.webp')} alt="dr Dragan Vukadinović" width={PHOTO_WIDTH} style={`max-width: min(100%, ${PHOTO_WIDTH}px)`} loading="eager" />
       <div class="credentials">
         <strong>dr Dragan Vukadinović</strong>
         {CREDENTIALS.map((line) => <span>{line}</span>)}
       </div>
     </div>
     <div class="text">
-      <span class="nadnaslov">Osnivač</span>
-      <h1>Dr Dragan Vukadinović</h1>
       <p class="lead">{LEAD}</p>
       <p>Od 1994. godine radi u psihijatrijskoj bolnici, a od 2000. kao specijalista psihijatrije. Od približno 2009. profesionalni fokus mu je rad na odeljenju za narkomaniju, gde je gotovo sve vreme obavljao dužnost načelnika. Kroz odeljenje je tokom tog perioda prošlo više od 1.000 pacijenata.</p>
       <p>Oko pet godina radio je kao nastavnik psihijatrije u srednjoj medicinskoj školi, a kasnije i u privatnoj medicinskoj školi. Učestvovao je na brojnim domaćim stručnim skupovima, mnogim sa međunarodnim učešćem. Ima objavljene radove u celosti i rezimee, a autor je i četiri knjige.</p>
@@ -66,15 +71,16 @@ const TIMELINE = [
 </BaseLayout>
 
 <style>
-  .page { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 56px; padding-block: clamp(24px, 5vw, 64px) clamp(56px, 7vw, 104px); }
-  .trail { flex: 0 0 100%; }
+  .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 56px; padding-block: clamp(24px, 5vw, 64px) clamp(56px, 7vw, 104px); }
+  .trail { margin-bottom: -4px; }
+  .title { display: flex; flex-direction: column; gap: 20px; }
 
-  .aside { flex: 0 1 400px; min-width: 260px; display: flex; flex-direction: column; gap: 16px; }
-  .photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-l); }
+  .aside { min-width: 0; max-width: 400px; display: flex; flex-direction: column; gap: 16px; }
+  .photo { display: block; width: 100%; height: auto; margin-inline: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-l); }
   .credentials { display: flex; flex-direction: column; gap: 4px; padding: 20px; background: var(--pesak-svetli); border-radius: 14px; font-size: var(--tekst-mali); }
   .credentials strong { font-family: var(--font-naslov); font-weight: 600; }
 
-  .text { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .text { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
   .nadnaslov { display: block; }
   h1 { margin: 0; line-height: 1.12; }
   .text p { margin: 0; color: var(--tekst-sekundarni); }
@@ -89,8 +95,16 @@ const TIMELINE = [
   .timeline :global(strong) { flex: 0 0 96px; font-family: var(--font-naslov); font-weight: 600; color: var(--zelena); }
   .actions { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px; }
 
+  /* Two columns: the photo beside the heading and the text, as on the Founder artboard. */
+  @media (min-width: 1040px) {
+    .page { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+    .trail { grid-column: 1 / -1; }
+    .aside { grid-column: 1; grid-row: 2 / span 2; }
+    .title, .text { grid-column: 2; }
+  }
+
   @media (max-width: 699px) {
-    .aside { flex: 1 1 100%; }
+    .aside { max-width: none; }
     .photo { aspect-ratio: 4 / 3; object-position: center 35%; border-radius: var(--radius-m); }
     blockquote { padding: 20px; }
     .timeline li { gap: 12px; }

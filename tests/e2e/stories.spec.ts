@@ -82,6 +82,16 @@ test('long story title does not overflow on mobile', async ({ page, isMobile }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
+test('between tablet and desktop a week never leaves one card alone in a row', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.goto('pricamo-pricu/price/');
+  const tops = await page.locator('#nedelja-1 a[data-story-link]').evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(5);
+  const rows = [...new Set(tops)].map((top) => tops.filter((t) => t === top).length);
+  expect(rows.length).toBeLessThanOrEqual(2);
+  expect(rows).not.toContain(1);
+});
+
 const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
 const ldTypes = (page: import('@playwright/test').Page) =>
   page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>

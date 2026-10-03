@@ -19,7 +19,11 @@ test('book list has one card per book, in editorial order, with breadcrumbs', as
     ['Pričamo priču', '[Naslov knjige 1]', '[Naslov knjige 2]', '[Naslov knjige 3]', '[Naslov knjige 4]'],
   );
   await expect(main.locator('.status-badge')).toHaveCount(4);
+  // No book has a cover image yet: each shows the drawn cover, named only once its title is real.
   await expect(main.getByRole('img', { name: 'Korica knjige Pričamo priču' })).toBeVisible();
+  await expect(main.locator('.book-cover')).toHaveCount(5);
+  await expect(main.locator('.book .book-cover').first()).toContainText('[Naslov knjige 1]');
+  await expect(main.locator('img')).toHaveCount(0);
   // No detail page exists for a draft or for a book with its own section: titles are not links.
   await expect(main.locator('a[href*="/knjige/"]')).toHaveCount(0);
 });
@@ -46,6 +50,12 @@ test.describe('without JavaScript', () => {
     await expect(page.getByText('Gde se nabavlja').first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Pošaljite upit' }).first()).toBeVisible();
     await expect(page.locator('[data-dialog-open]').first()).toBeHidden();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    // On a phone the details get the full width of the page, not half of it.
+    const viewport = page.viewportSize()!.width;
+    const block = (await page.locator('dialog[id^="knjiga-"]').first().boundingBox())!.width;
+    if (viewport < 700) expect(block).toBeGreaterThan(viewport * 0.8);
   });
 });
 

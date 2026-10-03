@@ -2,6 +2,7 @@
 // The "Knjige i publikacije" section of the Resources artboard as its own page.
 // A book with its own section of the site (`spoljnaStranica`) is a band that links there; the others open "Kako do knjige".
 import { Image } from 'astro:assets';
+import BookCover from '../../components/BookCover.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Button from '../../components/Button.astro';
 import Dialog from '../../components/Dialog.astro';
@@ -39,7 +40,9 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
   <div class="container books">
     {featured.map(({ data: book }) => (
       <a class="feature" href={href(book.spoljnaStranica!)}>
-        {book.korica && <Image class="feature-cover" src={getImageAsset(book.korica)} alt={coverAlt(book.naslov)} width={96} height={144} />}
+        {book.korica
+          ? <Image class="feature-cover" src={getImageAsset(book.korica)} alt={coverAlt(book.naslov)} width={96} height={144} />
+          : <BookCover class="feature-cover" naslov={book.naslov} autor={book.autor} />}
         <div class="feature-text">
           {book.oznaka && <Text class="nadnaslov" value={book.oznaka} />}
           <h2><Text value={book.naslov} /></h2>
@@ -58,7 +61,9 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
           const publisher = present(book.izdavac, book.godina).join(', ');
           return (
             <article class="book">
-              {book.korica && <Image class="book-cover" src={getImageAsset(book.korica)} alt={coverAlt(book.naslov)} width={320} height={480} loading="lazy" />}
+              {book.korica
+                ? <Image class="book-image" src={getImageAsset(book.korica)} alt={coverAlt(book.naslov)} width={320} height={480} loading="lazy" />
+                : <BookCover naslov={book.naslov} autor={book.autor} />}
               <h2>
                 {hasDetailPage(entry)
                   ? <a href={href(bookPath(book.slug))}><Text value={book.naslov} /></a>
@@ -104,6 +109,7 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
   .feature:hover { background: var(--zelena-hover); color: var(--bela); }
   .feature:focus-visible { outline-offset: 3px; }
   .feature-cover { flex: none; width: 96px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px 8px 8px 4px; }
+  .feature :global(.book-cover) { --cover-shadow: 0 0 0 transparent; }
   .feature-text { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .feature-text .nadnaslov, .feature-text p { color: var(--zelena-tinta); }
   .feature-text h2 { font-size: var(--h3); }
@@ -113,7 +119,7 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
   /* Ostale knjige */
   .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 28px; }
   .book { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-  .book-cover {
+  .book-image {
     display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px 12px 12px 6px;
     box-shadow: 0 12px 24px color-mix(in srgb, var(--tekst) 12%, transparent);
   }
@@ -133,6 +139,7 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
   .book-about { margin: 18px 0; font-size: var(--tekst-mali); color: var(--tekst-sekundarni); }
   .book-facts + :global(.book-ask) { margin-top: 18px; }
   :global(dialog.overlay[id^='knjiga-'] .book-ask) { display: flex; min-height: 52px; }
+  :global(dialog.overlay[id^='knjiga-'] .overlay-title) { font-size: var(--h3); }
   @media (min-width: 700px) {
     :global(dialog.overlay[id^='knjiga-']) { max-width: 560px; }
   }
@@ -143,7 +150,6 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
   }
   :global(html:not(.js) dialog.overlay[id^='knjiga-'] .overlay-inner) { min-height: 0; padding: 20px; }
   :global(html:not(.js) dialog.overlay[id^='knjiga-'] .overlay-close) { display: none; }
-  :global(html:not(.js) dialog.overlay[id^='knjiga-'] .overlay-title) { font-size: var(--h3); }
   :global(html:not(.js)) .book-how { display: none; }
   :global(html:not(.js)) .book-facts { grid-template-columns: 1fr; gap: 2px; }
   :global(html:not(.js)) .book-facts :global(dd) { margin-bottom: 8px; }
@@ -152,6 +158,9 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
     .hero { padding-bottom: 28px; }
     .feature { padding: 24px 20px; }
     .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+    /* The static details need the full width to be readable. */
+    :global(html:not(.js)) .book-grid { grid-template-columns: minmax(0, 1fr); }
+    :global(html:not(.js)) .book :global(.book-cover), :global(html:not(.js)) .book-image { max-width: 240px; }
     .book-facts { grid-template-columns: 1fr; gap: 2px; }
     .book-facts :global(dd) { margin-bottom: 8px; }
   }
