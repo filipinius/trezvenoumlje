@@ -44,7 +44,7 @@ export const ciljnaGrupaSchema = z.object({
   kategorijaPitanja: z.enum(KATEGORIJE_PITANJA),
 });
 export const b2bSchema = z.object({
-  ...base, segment: text, slug, nadnaslov: text.optional(), naslov: text, uvod: text,
+  ...base, segment: text, slug, nadnaslov: text.optional(), naslov: text, uvod: text.optional(),
   moduli: z.array(z.object({ naziv: text, opis: text.optional(), status: status.default('objavljeno') })).default([]),
   stavke: z.array(text).default([]),
   nije: z.object({ uvod: text, stavke: z.array(text), napomena: text.optional() }).optional(),

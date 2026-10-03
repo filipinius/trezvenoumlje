@@ -4,7 +4,7 @@ import { isVisible, type Status } from './status';
 
 export async function getVisible<C extends CollectionKey>(collection: C) {
   const all = await getCollection(collection);
-  return all.filter((e) => isVisible(((e.data as { status?: Status }).status ?? 'objavljeno'), site.env));
+  return all.filter((e) => isVisible(((e.data as { status?: Status }).status ?? 'nacrt'), site.env));
 }
 export async function getSettings() {
   const entry = await getEntry('podesavanja', 'sajt');

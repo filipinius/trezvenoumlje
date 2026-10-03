@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { clanakSchema, pitanjeSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
+import { b2bSchema, clanakSchema, pitanjeSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
 import { priceLabel } from '../../src/lib/price';
 
 describe('uslugaSchema', () => {
@@ -44,4 +44,11 @@ describe('priceLabel', () => {
     ['tacna', '1.234 RSD', '1.234 RSD'],
     ['tacna', undefined, null],
   ] as const)('%s / %s → %s', (prikaz, cena, expected) => { expect(priceLabel(prikaz, cena)).toBe(expected); });
+});
+
+describe('b2bSchema', () => {
+  test('uvod is optional', () => {
+    const entry = { segment: 'Škole i NVO', slug: 'skole-i-nvo', naslov: 'Prevencija koja počinje u učionici', kategorijaPitanja: 'organizacije', status: 'objavljeno' };
+    expect(b2bSchema.parse(entry).uvod).toBeUndefined();
+  });
 });

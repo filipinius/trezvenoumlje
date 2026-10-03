@@ -6,6 +6,7 @@
   "format": "Konsultacije i obuke",
   "ciljneGrupe": [],
   "uIzradi": false,
+  "kategorijaPitanja": "pravni-sektor",
   "redosled": 5,
   "status": "objavljeno"
 }
