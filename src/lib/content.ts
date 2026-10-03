@@ -1,4 +1,5 @@
 import { getCollection, getEntry, type CollectionKey } from 'astro:content';
+import type { KATEGORIJE_PITANJA } from '../content/schemas';
 import { site } from './site';
 import { isVisible, type Status } from './status';
 
@@ -10,4 +11,10 @@ export async function getSettings() {
   const entry = await getEntry('podesavanja', 'sajt');
   if (!entry) throw new Error('Nedostaje src/content/podesavanja/sajt.json');
   return entry.data;
+}
+/** Visible questions of one category, in editorial order. */
+export async function getFaq(category: (typeof KATEGORIJE_PITANJA)[number]) {
+  return (await getVisible('pitanja'))
+    .filter((q) => q.data.kategorija === category)
+    .sort((a, b) => a.data.redosled - b.data.redosled);
 }
