@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { b2bSchema, clanakSchema, medijSchema, pitanjeSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
+import { b2bSchema, clanakSchema, medijSchema, pitanjeSchema, pravnoSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
 import { priceLabel } from '../../src/lib/price';
 
 describe('uslugaSchema', () => {
@@ -22,6 +22,24 @@ describe('uslugaSchema', () => {
 test('article slug cannot be a reserved word', () => {
   const a = { naslov: 'N', slug: 'tema', autor: 'A', kategorija: 'porodica', sazetak: 'S', status: 'nacrt' };
   expect(() => clanakSchema.parse(a)).toThrow(/rezervisan/i);
+});
+
+test('an article image must come with its alternative text', () => {
+  const a = { naslov: 'N', slug: 'naslov', autor: 'A', kategorija: 'porodica', sazetak: 'S', status: 'nacrt' };
+  expect(clanakSchema.parse(a).slika).toBeUndefined();
+  expect(clanakSchema.parse({ ...a, slika: 'clanak.webp', slikaAlt: 'Porodica za stolom' }).slikaAlt).toBe('Porodica za stolom');
+  expect(() => clanakSchema.parse({ ...a, slika: 'clanak.webp' })).toThrow(/slikaAlt/);
+});
+
+describe('pravnoSchema', () => {
+  const page = { naslov: 'Politika privatnosti', slug: 'politika-privatnosti', status: 'nacrt' };
+  test('accepts a slug of its own', () => {
+    expect(pravnoSchema.parse(page).slug).toBe('politika-privatnosti');
+  });
+  test.each(['kontakt', 'usluge', 'programi', 'organizacije', 'resursi', 'knjige', 'o-nama', 'pricamo-pricu', 'cesta-pitanja', 'dr-dragan-vukadinovic', '404'])(
+    'rejects the slug of the top-level route /%s/', (slug) => {
+      expect(() => pravnoSchema.parse({ ...page, slug })).toThrow(/rezervisan/i);
+    });
 });
 
 test('FAQ id is a stable lowercase identifier', () => {

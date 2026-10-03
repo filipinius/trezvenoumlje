@@ -32,3 +32,9 @@ export async function getStories() {
 export async function getWeeks() {
   return (await getVisible('nedelje')).sort((a, b) => a.data.n - b.data.n);
 }
+/** The three family audiences in the order of "Kome pomažemo" (Home and Usluge show the same cards). */
+const FAMILY_AUDIENCES = ['porodice', 'mladi', 'posle-rehabilitacije'];
+export async function getFamilyAudiences() {
+  const visible = await getVisible('ciljneGrupe');
+  return FAMILY_AUDIENCES.flatMap((slug) => visible.filter((g) => g.data.slug === slug));
+}

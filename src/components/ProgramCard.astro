@@ -23,7 +23,7 @@ const hasPrice = priceLabel(p.prikazCene, p.cena) !== null;
     {p.uIzradi && <span class="program-draft">Sadržaj u izradi</span>}
     <StatusBadge status={p.status} />
   </div>
-  <Heading class="program-name">{p.naziv}</Heading>
+  <Heading>{p.naziv}</Heading>
   <p class="program-text">{p.opis}</p>
   <dl class="program-facts">
     <div><dt>Format</dt><Text as="dd" value={p.format} /></div>

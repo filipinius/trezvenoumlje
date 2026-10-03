@@ -7,6 +7,7 @@ import { KATEGORIJE_CLANAKA, NAZIVI_KATEGORIJA } from '../content/schemas';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getArticles, getVisible } from '../lib/content';
 import { videoObject } from '../lib/jsonld';
+import { RESOURCES_INTRO as INTRO } from '../lib/resursi';
 import { buildSeo } from '../lib/seo';
 import { href, isPreview, site } from '../lib/site';
 import ArticleCard from './ArticleCard.astro';
@@ -21,7 +22,6 @@ const { kategorija } = Astro.props;
 
 const ROOT = '/resursi/';
 const topicPath = (k: Kategorija) => `${ROOT}tema/${k}/`;
-const INTRO = 'Stručni i popularno-stručni tekstovi, vodiči i video objašnjenja. Bez senzacionalizma i bez obećanja izlečenja.';
 
 const articles = await getArticles();
 const shown = kategorija ? articles.filter((a) => a.data.kategorija === kategorija) : articles;
@@ -138,13 +138,16 @@ const chips = [undefined, ...KATEGORIJE_CLANAKA].map((k) => ({
           </article>
         </div>
       </div>
+      {/* Only this section can hold a player, so only the page that renders it loads the player script. */}
+      <script>
+        import '../scripts/video.ts';
+      </script>
     </section>
   )}
 </BaseLayout>
 
 <script>
   import '../scripts/filter.ts';
-  import '../scripts/video.ts';
 </script>
 
 <style>

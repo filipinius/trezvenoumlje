@@ -90,7 +90,7 @@ const faqLd = faqPage(questions.map((q) => q.data));
         <h2 id="nije-h">Šta ova usluga nije</h2>
         <Text as="p" class="not-intro" value={nije.uvod} />
         <ul>
-          {nije.stavke.map((item) => <li>{item}</li>)}
+          {nije.stavke.map((item) => <Text as="li" value={item} />)}
         </ul>
         {nije.napomena && <Text as="p" class="not-note" value={nije.napomena} />}
       </aside>

@@ -20,6 +20,8 @@ export const NAZIVI_KATEGORIJA_PITANJA: Record<(typeof KATEGORIJE_PITANJA)[numbe
   privatnost: 'Privatnost i poverljivost', 'pricamo-pricu': 'Pričamo priču',
 };
 export const REZERVISANI_SLUGOVI_CLANAKA = ['tema', 'rss.xml'];
+// A legal page lives at /<slug>/: it must not take the address of a top-level route.
+export const REZERVISANI_SLUGOVI_PRAVNO = ['kontakt', 'usluge', 'programi', 'organizacije', 'resursi', 'knjige', 'o-nama', 'pricamo-pricu', 'cesta-pitanja', 'dr-dragan-vukadinovic', '404'];
 
 // Optional on purpose (no object-level default: its semantics differ between Zod 3 and 4). Read as `data.seo?.noindex ?? false`.
 export const seoSchema = z.object({
@@ -56,7 +58,7 @@ export const clanakSchema = z.object({
   autor: text, recenzent: text.optional(), kategorija: z.enum(KATEGORIJE_CLANAKA), sazetak: text,
   datum: z.coerce.date().optional(), datumRevizije: z.coerce.date().optional(),
   slika: z.string().optional(), slikaAlt: text.optional(),
-});
+}).refine((a) => !a.slika || !!a.slikaAlt, { message: 'slikaAlt je obavezan kada članak ima sliku', path: ['slikaAlt'] });
 export const knjigaSchema = z.object({
   ...base, naslov: text, slug, autor: text, godina: text.optional(), izdavac: text.optional(), isbn: text.optional(),
   korica: z.string().optional(), opis: text.optional(), nabavka: text.optional(), oznaka: text.optional(),
@@ -85,7 +87,11 @@ export const pricaSchema = z.object({
   slika: z.string().optional(), tekst: z.array(text).min(1), pitanja: z.array(pitanjeSaId).min(1),
   poruka: text, zadatak: text, citat: text,
 });
-export const pravnoSchema = z.object({ ...base, naslov: text, slug, datumIzmene: z.coerce.date().optional() });
+export const pravnoSchema = z.object({
+  ...base, naslov: text,
+  slug: slug.refine((v) => !REZERVISANI_SLUGOVI_PRAVNO.includes(v), 'Slug je rezervisan'),
+  datumIzmene: z.coerce.date().optional(),
+});
 export const podesavanjaSchema = z.object({
   naziv: text, podnaslov: text, slogan: text, email: text, telefon: text, adresa: text, radnoVreme: text,
   hitnaSluzba: text, poslovniPodaci: text, rokOdgovora: text, rokCuvanja: text, facebook: text,

@@ -1,6 +1,6 @@
 ---
 // Closing band of the organisation pages (Organizations artboard): the offer request on dark green.
-import { href } from '../lib/site';
+import Button from './Button.astro';
 ---
 <section class="offer-band" aria-labelledby="ponuda-h">
   <div class="container offer">
@@ -8,7 +8,7 @@ import { href } from '../lib/site';
       <h2 id="ponuda-h">Zatražite ponudu za vašu organizaciju</h2>
       <p>B2B cene formiramo prema obimu i formatu. Javite se sa kratkim opisom potrebe.</p>
     </div>
-    <a class="offer-button" href={href('/kontakt/')}>Za organizacije: pošaljite upit</a>
+    <Button href="/kontakt/" variant="inverse" class="offer-button">Za organizacije: pošaljite upit</Button>
   </div>
 </section>
 <style>
@@ -17,11 +17,5 @@ import { href } from '../lib/site';
   .offer-text { display: flex; flex-direction: column; gap: 10px; max-width: 680px; }
   h2 { margin: 0; }
   p { margin: 0; color: var(--zelena-tinta); }
-  .offer-button {
-    display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 8px 26px;
-    border-radius: 8px; background: var(--bela); color: var(--zelena); text-decoration: none;
-    font-family: var(--font-naslov); font-weight: 600; font-size: var(--tekst-vel); line-height: 1.2;
-  }
-  .offer-button:hover { background: var(--zelena-tinta); color: var(--zelena-hover); }
-  .offer-button:focus-visible { outline-color: var(--bela); outline-offset: 3px; }
+  .offer :global(.offer-button) { min-height: 52px; }
 </style>
