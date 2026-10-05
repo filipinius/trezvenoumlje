@@ -81,6 +81,24 @@ describe('medijSchema', () => {
     expect(() => medijSchema.parse({ ...base, youtubeId: 'https://www.youtube.com/watch?v=abc123XYZ_-' })).toThrow();
     expect(() => medijSchema.parse({ ...base, youtubeId: 'abc123XYZ_' })).toThrow();
   });
+  test('the date is optional', () => {
+    const { datum: _datum, ...undated } = base;
+    expect(medijSchema.parse(undated).datum).toBeUndefined();
+    expect(medijSchema.parse(base).datum).toBe('2025.');
+  });
+  test('pocetak is an optional whole number of seconds, zero or more', () => {
+    expect(medijSchema.parse(base).pocetak).toBeUndefined();
+    expect(medijSchema.parse({ ...base, pocetak: 0 }).pocetak).toBe(0);
+    expect(medijSchema.parse({ ...base, pocetak: 2141 }).pocetak).toBe(2141);
+    expect(() => medijSchema.parse({ ...base, pocetak: -1 })).toThrow();
+    expect(() => medijSchema.parse({ ...base, pocetak: 1.5 })).toThrow();
+    expect(() => medijSchema.parse({ ...base, pocetak: '35:41' })).toThrow();
+  });
+  test('redosled is a whole number that defaults to 0', () => {
+    expect(medijSchema.parse(base).redosled).toBe(0);
+    expect(medijSchema.parse({ ...base, redosled: 3 }).redosled).toBe(3);
+    expect(() => medijSchema.parse({ ...base, redosled: 1.5 })).toThrow();
+  });
 });
 
 test('a book may carry its edition, format and price note, and may leave them out', () => {

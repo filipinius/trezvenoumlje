@@ -151,13 +151,15 @@ Polja zajednička kolekcijama iz tabela ispod (osim `pitanja` i `podesavanja`):
 
 | Polje | Obavezno | Značenje | Primer |
 |---|---|---|---|
-| `naslov` | da | naslov emisije ili objave | `[Naslov emisije]` |
-| `slug` | da | oznaka unosa | `nastup-1` |
-| `medij` | da | naziv medija | `[Medij]` |
-| `datum` | da | datum ili godina, kao tekst | `2020.` |
+| `naslov` | da | naslov emisije ili objave | `Kako se boriti protiv bolesti zavisnosti` |
+| `slug` | da | oznaka unosa (isto kao ime fajla) | `kako-se-boriti-protiv-bolesti-zavisnosti` |
+| `medij` | da | naziv medija, po želji i emisije | `TV Zona Plus · Iz jutra u dan` |
+| `datum` | ne | datum ili godina, kao tekst; izostavlja se dok datum nije potvrđen | `23. 8. 2024.` |
 | `youtubeId` | ne | oznaka YouTube videa od 11 znakova (ne cela adresa) | `AbCdEfGhIjK` |
+| `pocetak` | ne | sekunda od koje video počinje (ceo broj, 0 ili više), kada je nastup deo dužeg snimka | `2141` |
 | `link` | ne | adresa objave, počinje sa `http://` ili `https://` | `https://example.rs/emisija` |
-| `opis` | ne | kratak opis | `[Kratak opis nastupa]` |
+| `opis` | ne | kratak opis, prikazan na kartici i u prozoru sa videom | `Studijski razgovor na temu…` |
+| `redosled` | ne | redni broj u listi (podrazumevano `0`); isti brojevi se ređaju po naslovu | `2` |
 
 ### `pravno` (pravne stranice, `.md`)
 
