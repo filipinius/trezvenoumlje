@@ -1,6 +1,8 @@
 ---
 // One media appearance. With a `youtubeId` the card has a poster button that opens the player in a dialog
-// (src/scripts/video.ts inserts the iframe only then; the poster is a local image, never a YouTube thumbnail). Without one there is nothing to play, so there is no poster:
+// (src/scripts/video.ts inserts the iframe only then). The poster is always a local file: the entry's own
+// `slicica` when it has one, otherwise the generic poster — never an image loaded from YouTube.
+// Without a `youtubeId` there is nothing to play, so there is no poster:
 // the title links to `link` when the entry has it, otherwise the card is plain text.
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -10,7 +12,7 @@ import StatusBadge from './StatusBadge.astro';
 import Text from './Text.astro';
 
 interface Props { entry: CollectionEntry<'mediji'> }
-const { naslov, slug, medij, datum, opis, youtubeId, pocetak, link, status } = Astro.props.entry.data;
+const { naslov, slug, medij, datum, opis, youtubeId, pocetak, slicica, link, status } = Astro.props.entry.data;
 const dialogId = `video-${slug}`;
 const meta = datum ? `${medij} · ${datum}` : medij;
 const NOTICE = 'Video se učitava tek na klik (YouTube, režim privatnosti).';
@@ -18,7 +20,7 @@ const NOTICE = 'Video se učitava tek na klik (YouTube, režim privatnosti).';
 <article class="video-card">
   {youtubeId && (
     <button type="button" class="video-poster" data-dialog-open={dialogId}>
-      <Image class="video-image" src={getImageAsset('video-poster.webp')} alt="" width={640} loading="lazy" />
+      <Image class="video-image" src={getImageAsset(slicica ?? 'video-poster.webp')} alt="" width={640} loading="lazy" data-video-still={slicica ? '' : undefined} />
       <span class="video-play" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
       </span>
@@ -55,7 +57,10 @@ const NOTICE = 'Video se učitava tek na klik (YouTube, režim privatnosti).';
     position: relative; display: flex; align-items: center; justify-content: center;
     width: 60px; height: 60px; border-radius: 50%; background: var(--zelena); color: var(--bela);
   }
-  .video-notice { position: relative; font-size: var(--nadnaslov); }
+  /* A solid strip, so the notice stays readable over any still. */
+  .video-notice {
+    position: absolute; inset: auto 0 0 0; padding: 8px 12px; background: var(--zelena-hover); font-size: var(--nadnaslov);
+  }
   .video-body { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; }
   /* Without a poster the card is a text card, like its neighbours in the section. */
   .video-body:first-child { padding: 24px; }
