@@ -208,7 +208,7 @@ test('each playable card shows its own self-hosted still, readable notice includ
   expect(withStill).toBeGreaterThan(0);
   await expect(stills).toHaveCount(withStill);
   const sources = await stills.evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).currentSrc || (img as HTMLImageElement).src));
-  // Four different local files under the site's own base path — never YouTube's image host.
+  // Different local files under the site's own base path — never YouTube's image host.
   expect(new Set(sources).size).toBe(withStill);
   for (const src of sources) {
     expect(new URL(src).origin).toBe(new URL(baseURL!).origin);
@@ -218,9 +218,27 @@ test('each playable card shows its own self-hosted still, readable notice includ
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
-  // The notice sits on a solid strip, not directly on the picture.
+  // The notice is stacked under the still, so it never covers the picture.
+  const poster = page.locator('#mediji .video-poster').first();
+  const stillBox = (await poster.locator('.video-still').boundingBox())!;
+  const noticeBox = (await poster.locator('.video-notice').boundingBox())!;
+  expect(noticeBox.y).toBeGreaterThanOrEqual(stillBox.y + stillBox.height - 1);
   const strip = await page.locator('#mediji .video-notice').first().evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(strip).not.toBe('rgba(0, 0, 0, 0)');
   await page.waitForLoadState('networkidle');
   expect(foreign).toEqual([]);
+});
+
+test('keyboard focus on a video card is visible over the photograph', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'keyboard focus');
+  await page.goto('resursi/');
+  const poster = page.locator('#mediji .video-poster').first();
+  await poster.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(poster).toBeFocused();
+  // A multi-band inset ring drawn above the image (a plain outline disappears on light frames).
+  const ring = await poster.evaluate((el) => getComputedStyle(el, '::after').boxShadow);
+  expect(ring).toContain('inset');
+  expect(ring.split('inset').length - 1).toBe(3);
 });

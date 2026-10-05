@@ -131,4 +131,6 @@ test('media still must be a local .webp path, never a URL', () => {
   expect(medijSchema.parse(m).slicica).toBeUndefined();
   expect(() => medijSchema.parse({ ...m, slicica: 'https://i.ytimg.com/vi/abc/maxresdefault.jpg' })).toThrow();
   expect(() => medijSchema.parse({ ...m, slicica: '../x.webp' })).toThrow();
+  expect(() => medijSchema.parse({ ...m, slicica: '/x.webp' })).toThrow();
+  expect(() => medijSchema.parse({ ...m, slicica: 'mediji//x.webp' })).toThrow();
 });
