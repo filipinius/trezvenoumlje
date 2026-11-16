@@ -42,7 +42,7 @@ Ono što upišete u kontakt formu ne čuva se u vašem pregledaču. Posle slanja
 
 ## Hosting i tehnički zapisi
 
-Kao i svaki sajt, i ovaj se isporučuje sa servera koji mogu beležiti tehničke podatke o zahtevu, kao što su IP adresa, vreme i tip pregledača. Te zapise vodi pružalac hostinga: [HOSTING PROVAJDER I DRŽAVA]. Centar ih ne koristi za prepoznavanje ni praćenje posetilaca.
+Kao i svaki sajt, i ovaj se isporučuje sa servera koji mogu beležiti tehničke podatke o zahtevu, kao što su IP adresa, vreme i tip pregledača. Te zapise vodi pružalac hostinga: Loopia d.o.o., Niš, Republika Srbija. Centar ih ne koristi za prepoznavanje ni praćenje posetilaca.
 
 ## Kako da upravljate kolačićima
 
