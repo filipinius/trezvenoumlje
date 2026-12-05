@@ -106,10 +106,15 @@ describe('podesavanjaSchema', () => {
     naziv: 'Trezvenoumlje', podnaslov: 'Centar', slogan: 'Slogan', email: 'a@b.rs', telefon: '011 000 000', adresa: '[ADRESA]',
     radnoVreme: '[RADNO VREME]', hitnaSluzba: '[BROJ]', poslovniPodaci: '[PODACI]', rokOdgovora: '[BROJ] radnih dana', rokCuvanja: '[ROK]', facebook: 'Facebook',
   };
-  test('facebookUrl is optional and must be a facebook.com page address', () => {
+  test('facebookUrl is optional and must be a facebook.com page or profile address', () => {
     expect(podesavanjaSchema.parse(base).facebookUrl).toBeUndefined();
-    expect(podesavanjaSchema.parse({ ...base, facebookUrl: 'https://www.facebook.com/Trezvenoumlje/' }).facebookUrl).toBe('https://www.facebook.com/Trezvenoumlje/');
-    for (const facebookUrl of ['facebook.com/Trezvenoumlje', 'http://www.facebook.com/Trezvenoumlje/', 'https://example.rs/facebook.com/', 'https://www.facebook.com/', ''])
+    for (const facebookUrl of ['https://www.facebook.com/Trezvenoumlje/', 'https://www.facebook.com/Trezvenoumlje', 'https://www.facebook.com/profile.php?id=61596610113845'])
+      expect(podesavanjaSchema.parse({ ...base, facebookUrl }).facebookUrl, facebookUrl).toBe(facebookUrl);
+    for (const facebookUrl of [
+      'facebook.com/Trezvenoumlje', 'http://www.facebook.com/Trezvenoumlje/', 'https://example.rs/facebook.com/', 'https://www.facebook.com/', '',
+      'https://www.facebook.com/profile.php?id=', 'https://www.facebook.com/profile.php?id=abc', 'https://www.facebook.com/profile.php?id=123&x=1',
+      'https://www.facebook.com/Trezvenoumlje?ref=x',
+    ])
       expect(() => podesavanjaSchema.parse({ ...base, facebookUrl }), facebookUrl).toThrow();
   });
   test('viber is optional', () => {

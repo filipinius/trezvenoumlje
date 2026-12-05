@@ -47,7 +47,7 @@ test('home offers a call, a Viber message and a video conversation', async ({ pa
   const call = section.getByRole('link', { name: 'Pozovite nas', exact: true });
   const viber = section.getByRole('link', { name: 'Pošaljite Viber poruku', exact: true });
   const video = section.getByRole('link', { name: 'Zakažite video razgovor', exact: true });
-  await expect(call).toHaveAttribute('href', 'tel:0648596212');
+  await expect(call).toHaveAttribute('href', 'tel:+381648596212');
   await expect(viber).toHaveAttribute('href', 'viber://chat?number=%2B381648596212');
   await expect(video).toHaveAttribute('href', '/trezvenoumlje/kontakt/#video-razgovor');
   for (const link of [call, viber, video]) await expect(link).toBeVisible();

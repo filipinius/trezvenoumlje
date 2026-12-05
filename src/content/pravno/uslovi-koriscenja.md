@@ -11,9 +11,9 @@ Ovi uslovi uređuju korišćenje sajta centra Trezvenoumlje. Korišćenjem sajta
 
 ## Ko stoji iza sajta
 
-Sajt uređuje i održava Dragan Vukadinović PR Ostalo obrazovanje Edukativni centar Trezvenoumlje Niš (Palilula), Trstenička 14, 18000 Niš, matični broj 68883415, PIB 116084326 (u daljem tekstu: centar).
+Sajt uređuje i održava Dragan Vukadinović PR Ostalo obrazovanje Edukativni centar Trezvenoumlje Niš (Palilula), sa sedištem na adresi Trstenička 14, Niš (Palilula), Srbija, matični broj 68883415, PIB 116084326 (u daljem tekstu: centar).
 
-Kontakt: trezvenoumljeprica@gmail.com, 064 859 6212.
+Kontakt: edukacijatrezvenoumlje@gmail.com, 064 859 6212.
 
 ## Sadržaj sajta je informativan
 

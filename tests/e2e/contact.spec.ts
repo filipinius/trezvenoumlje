@@ -108,12 +108,13 @@ test('page states the dev-preview status and the emergency note', async ({ page 
 test('direct contact: phone and e-mail are links, beside the three ways to reach the centre', async ({ page, isMobile }) => {
   await page.goto('kontakt/');
   const direct = page.locator('address.direct');
-  await expect(direct.getByRole('link', { name: settings.telefon, exact: true })).toHaveAttribute('href', 'tel:0648596212');
-  await expect(direct.getByRole('link', { name: settings.email, exact: true })).toHaveAttribute('href', 'mailto:trezvenoumljeprica@gmail.com');
+  await expect(direct.getByRole('link', { name: settings.telefon, exact: true })).toHaveAttribute('href', 'tel:+381648596212');
+  await expect(direct.getByRole('link', { name: settings.email, exact: true })).toHaveAttribute('href', 'mailto:edukacijatrezvenoumlje@gmail.com');
+  await expect(direct).toContainText('Poslovno sedište: Trstenička 14, Niš (Palilula), Srbija');
   const call = direct.getByRole('link', { name: 'Pozovite nas', exact: true });
   const viber = direct.getByRole('link', { name: 'Pošaljite Viber poruku', exact: true });
   const video = direct.getByRole('link', { name: 'Zakažite video razgovor', exact: true });
-  await expect(call).toHaveAttribute('href', 'tel:0648596212');
+  await expect(call).toHaveAttribute('href', 'tel:+381648596212');
   await expect(viber).toHaveAttribute('href', VIBER);
   await expect(video).toHaveAttribute('href', '/trezvenoumlje/kontakt/#video-razgovor');
   // The Viber button is offered at every width, so the number it writes to is spelled out beside it.

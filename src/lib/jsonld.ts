@@ -141,6 +141,22 @@ export function videoObject(v: VideoInput, cfg: EnvConfig) {
   };
 }
 
+/**
+ * "Street, City (Municipality), Country" → a PostalAddress; anything without a street and a city stays plain text.
+ * The municipality in parentheses is dropped from the locality, and "Srbija" becomes the ISO code.
+ */
+function postalAddress(adresa: string) {
+  const parts = adresa.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return adresa;
+  const country = parts.length > 2 ? parts[parts.length - 1] : undefined;
+  return {
+    '@type': 'PostalAddress' as const,
+    streetAddress: parts[0],
+    addressLocality: parts[1].replace(/\s*\(.*\)\s*$/, ''),
+    ...(country ? { addressCountry: country === 'Srbija' ? 'RS' : country } : {}),
+  };
+}
+
 /** `null` until the phone and the address are real: no placeholder may be published as business data. */
 export function localBusiness(
   cfg: EnvConfig,
@@ -153,7 +169,7 @@ export function localBusiness(
     name: s.naziv,
     url: absoluteUrl('/', cfg),
     telephone: s.telefon,
-    address: s.adresa,
+    address: postalAddress(s.adresa),
     ...(filled(s.radnoVreme) ? { openingHours: s.radnoVreme } : {}),
   };
 }

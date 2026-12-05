@@ -7,10 +7,11 @@ describe('contactLinks', () => {
   });
   it('keeps a leading + and digits only in tel:', () => {
     expect(contactLinks({ telefon: '+381 11 123-45-67', email: 'a@b.rs' }).tel).toBe('tel:+381111234567');
-    expect(contactLinks({ telefon: '011/123 4567', email: 'a@b.rs' }).tel).toBe('tel:0111234567');
+    expect(contactLinks({ telefon: '00387 33 123 456', email: 'a@b.rs' }).tel).toBe('tel:+38733123456');
   });
-  it('keeps a number written with spaces and a leading zero as dialled', () => {
-    expect(contactLinks({ telefon: '064 859 6212', email: 'a@b.rs' }).tel).toBe('tel:0648596212');
+  it('turns a domestic number with its leading zero into the international +381 form', () => {
+    expect(contactLinks({ telefon: '064 859 6212', email: 'a@b.rs' }).tel).toBe('tel:+381648596212');
+    expect(contactLinks({ telefon: '011/123 4567', email: 'a@b.rs' }).tel).toBe('tel:+381111234567');
   });
   it('builds the Viber chat link from the international number, with the + percent-encoded', () => {
     expect(contactLinks({ telefon: '[TELEFON]', email: 'a@b.rs', viber: '+381648596212' }).viber).toBe('viber://chat?number=%2B381648596212');

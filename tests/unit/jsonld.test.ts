@@ -74,9 +74,15 @@ test('localBusiness is null while phone or address is a placeholder', () => {
   const ok = localBusiness(cfg, { ...s, telefon: '011 000 000' });
   expect(ok).toEqual({
     '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Trezvenoumlje', url: 'https://example.rs/',
-    telephone: '011 000 000', address: 'Ulica 1, Beograd',
+    telephone: '011 000 000',
+    address: { '@type': 'PostalAddress', streetAddress: 'Ulica 1', addressLocality: 'Beograd' },
   });
   expect(JSON.stringify(ok)).not.toMatch(/Medical|Physician/);
+});
+test('localBusiness spells the seat out as a PostalAddress: municipality dropped, Srbija as RS', () => {
+  const s = { naziv: 'Trezvenoumlje', telefon: '064 859 6212', adresa: 'Trstenička 14, Niš (Palilula), Srbija', radnoVreme: '[RADNO VREME]' };
+  expect(localBusiness(cfg, s)?.address).toEqual({ '@type': 'PostalAddress', streetAddress: 'Trstenička 14', addressLocality: 'Niš', addressCountry: 'RS' });
+  expect(localBusiness(cfg, { ...s, adresa: 'Niš' })?.address).toBe('Niš');
 });
 
 test('book carries its short description once it is real text', () => {

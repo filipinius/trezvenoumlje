@@ -38,12 +38,12 @@ test('open mobile menu offers a call, a Viber chat and an e-mail', async ({ page
   await page.goto('');
   await page.getByRole('button', { name: 'Meni' }).click();
   const menu = page.locator('#glavni-meni');
-  await expect(menu.getByRole('link', { name: 'Pozovite' })).toHaveAttribute('href', 'tel:0648596212');
+  await expect(menu.getByRole('link', { name: 'Pozovite' })).toHaveAttribute('href', 'tel:+381648596212');
   const viber = menu.getByRole('link', { name: 'Viber' });
   await expect(viber).toHaveAttribute('href', 'viber://chat?number=%2B381648596212');
   await expect(viber).toHaveText('Viber');
   await expect(viber).toHaveAccessibleName(`Viber: ${readEntry<{ telefon: string }>('podesavanja/sajt.json').telefon}`);
-  await expect(menu.getByRole('link', { name: 'Pošaljite e-mail' })).toHaveAttribute('href', 'mailto:trezvenoumljeprica@gmail.com');
+  await expect(menu.getByRole('link', { name: 'Pošaljite e-mail' })).toHaveAttribute('href', 'mailto:edukacijatrezvenoumlje@gmail.com');
   // Pozovite and Viber sit side by side and look the same.
   const [call, chat] = [(await menu.getByRole('link', { name: 'Pozovite' }).boundingBox())!, (await viber.boundingBox())!];
   expect(chat.y).toBe(call.y);
@@ -75,6 +75,8 @@ test('footer has legal links, FAQ link and the emergency note; preview banner is
   for (const name of ['Politika privatnosti', 'Politika kolačića', 'Uslovi korišćenja', 'Priroda usluga', 'Česta pitanja'])
     await expect(footer.getByRole('link', { name })).toBeVisible();
   await expect(footer).toContainText('Centar nije hitna služba');
+  await expect(footer).toContainText('Poslovno sedište: Trstenička 14, Niš (Palilula), Srbija');
+  await expect(footer).toContainText('Dragan Vukadinović PR Ostalo obrazovanje Edukativni centar Trezvenoumlje Niš (Palilula) · MB 68883415 · PIB 116084326');
   await expect(page.getByText('Dev pregled')).toBeVisible();
 });
 
@@ -82,8 +84,8 @@ test('the footer links the Facebook page with an icon; nothing loads from Facebo
   const requests: string[] = [];
   page.on('request', (r) => { requests.push(r.url()); });
   await page.goto('');
-  const link = page.getByRole('contentinfo').getByRole('link', { name: 'Facebook: Trezvenoumlje', exact: true });
-  await expect(link).toHaveAttribute('href', 'https://www.facebook.com/Trezvenoumlje/');
+  const link = page.getByRole('contentinfo').getByRole('link', { name: 'Facebook: Edukacija Trezvenoumlje', exact: true });
+  await expect(link).toHaveAttribute('href', 'https://www.facebook.com/profile.php?id=61596610113845');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   // The icon alone: the name is for screen readers, no text beside it.
   await expect(link.locator('svg[aria-hidden="true"]')).toBeVisible();

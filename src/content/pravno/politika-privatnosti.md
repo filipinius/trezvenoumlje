@@ -13,9 +13,9 @@ Polazimo od jednog pravila: tražimo samo ono što je neophodno da vam se javimo
 
 ## Ko je rukovalac podacima
 
-Rukovalac podacima je Dragan Vukadinović PR Ostalo obrazovanje Edukativni centar Trezvenoumlje Niš (Palilula), Trstenička 14, 18000 Niš, matični broj 68883415, PIB 116084326 (u daljem tekstu: centar).
+Rukovalac podacima je Dragan Vukadinović PR Ostalo obrazovanje Edukativni centar Trezvenoumlje Niš (Palilula), sa sedištem na adresi Trstenička 14, Niš (Palilula), Srbija, matični broj 68883415, PIB 116084326 (u daljem tekstu: centar).
 
-Za sva pitanja o obradi podataka možete nam pisati na trezvenoumljeprica@gmail.com ili nas pozvati na 064 859 6212.
+Za sva pitanja o obradi podataka možete nam pisati na edukacijatrezvenoumlje@gmail.com ili nas pozvati na 064 859 6212.
 
 ## Koje podatke prikupljamo
 
@@ -87,7 +87,7 @@ U vezi sa svojim podacima imate pravo da:
 - zatražite prenos podataka drugom rukovaocu;
 - opozovete pristanak u bilo kom trenutku, što ne utiče na obradu izvršenu pre opoziva.
 
-Zahtev možete poslati na trezvenoumljeprica@gmail.com. Odgovorićemo najkasnije u roku od 30 dana.
+Zahtev možete poslati na edukacijatrezvenoumlje@gmail.com. Odgovorićemo najkasnije u roku od 30 dana.
 
 Ako smatrate da vaše podatke obrađujemo suprotno zakonu, možete podneti pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti, Bulevar kralja Aleksandra 15, 11120 Beograd, www.poverenik.rs.
 
