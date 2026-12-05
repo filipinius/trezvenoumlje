@@ -107,7 +107,7 @@ Polja zajednička kolekcijama iz tabela ispod (osim `pitanja` i `podesavanja`):
 | `slug` | da | adresa: `/programi/<slug>/` | `adiktologija-u-pravu` |
 | `publika` | da | kome je program namenjen | `Advokati` |
 | `opis` | da | opis programa | `Razumevanje zavisnosti u pravnom kontekstu kroz edukaciju i stručni konsalting.` |
-| `format` | da | oblik rada | `Konsultacije i obuke` |
+| `format` | ne | oblik rada, red „Format“ na kartici i stranici programa; izostavljeno, red se ne prikazuje (npr. dok broj susreta nije potvrđen) | `Konsultacije i obuke` |
 | `ciljneGrupe` | ne | slugovi iz `ciljneGrupe` | `["porodice"]` |
 | `prikazCene`, `cena` | ne | isto kao kod usluga | `skriveno` |
 | `uIzradi` | ne | `true` dok program nije spreman (stranica se tada ne indeksira) | `false` |
@@ -181,9 +181,9 @@ Polja zajednička kolekcijama iz tabela ispod (osim `pitanja` i `podesavanja`):
 | `radnoVreme` | nije obavezno: radno vreme, unosi se tek kada je potvrđeno. Kada postoji, prikazuje se na stranici Kontakt ispod sedišta i ulazi u strukturirane podatke (`openingHours`); dok ga nema, ne prikazuje se nigde | `ponedeljak–petak, 9–17 h` |
 | `adresa` | poslovno sedište u obliku „ulica i broj, mesto (opština), Srbija“; na stranici Kontakt i u podnožju prikazuje se kao „Poslovno sedište: …“, a u strukturiranim podacima stranice Kontakt kao poštanska adresa | `Trstenička 14, Niš (Palilula), Srbija` |
 | `viber` | nije obavezno: broj na koji je prijavljen Viber, u međunarodnom obliku (`+` i 8 do 15 cifara, bez razmaka). Kada postoji, na početnoj i na stranici Kontakt prikazuje se dugme „Pošaljite Viber poruku“, a u podnožju i meniju (na ekranima užim od 900 px) veza „Viber“ | `+381111234567` |
-| `hitnaSluzba` | broj hitne službe u napomeni o hitnim slučajevima | `[BROJ HITNE SLUŽBE]` |
+| `hitnaSluzba` | kome se javiti u hitnom slučaju, u obliku koji ide posle reči „pozovite“: napomena glasi „Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite …“ | `Hitnu pomoć na 194` |
 | `poslovniPodaci` | poslovno ime, matični broj i PIB u podnožju (sedište je u polju `adresa`) | `[PUNI POSLOVNI PODACI POSLE REGISTRACIJE]` |
-| `rokCuvanja` | rok čuvanja upita (prikazuje se samo uz formu, koja postoji samo u dev pregledu) | `[ROK ČUVANJA]` |
+| `rokCuvanja` | cela rečenica o tome koliko se upiti čuvaju (prikazuje se samo uz formu, koja postoji samo u dev pregledu) | `Upite čuvamo onoliko koliko je potrebno da odgovorimo i dogovorimo saradnju, a zatim ih brišemo.` |
 | `facebook` | tekst o Facebook stranici u podnožju; kada postoji `facebookUrl`, čita se samo čitačima ekrana kao naziv ikonice | `Facebook: Edukacija Trezvenoumlje` |
 | `facebookUrl` | nije obavezno: adresa Facebook stranice centra, `https://www.facebook.com/<naziv>/` ili `https://www.facebook.com/profile.php?id=<broj>`. Kada postoji, u podnožju je umesto teksta Facebook ikonica sa vezom | `https://www.facebook.com/profile.php?id=61596610113845` |
 

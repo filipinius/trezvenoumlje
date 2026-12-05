@@ -167,3 +167,29 @@ test('the pricing FAQ answers promise a free first video conversation and name n
   expect(cost.odgovor).toMatch(/kada dogovorimo termin/);
   expect(first.odgovor).toMatch(/Google Meet link na e-mail/);
 });
+test('the emergency number and the retention sentence are filled in, in settings and in the FAQ', () => {
+  const settings = JSON.parse(readFileSync(join(ROOT, 'podesavanja/sajt.json'), 'utf8'));
+  const retention = 'Upite čuvamo onoliko koliko je potrebno da odgovorimo i dogovorimo saradnju, a zatim ih brišemo.';
+  expect(settings).toMatchObject({ hitnaSluzba: 'Hitnu pomoć na 194', rokCuvanja: retention });
+  const qs = json('pitanja');
+  const urgent = qs.find((q) => q.id === 'sta-ako-je-hitno');
+  expect(urgent.status).toBe('objavljeno');
+  expect(urgent.odgovor).toContain('Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite Hitnu pomoć na 194.');
+  expect(qs.find((q) => q.id === 'ko-vidi-moj-upit').odgovor).toContain(retention);
+});
+test('no published program, book or corporate module carries an unfilled [PLACEHOLDER]', () => {
+  for (const e of [...json('programi'), ...json('knjige'), ...json('b2b')]) {
+    if (e.status !== 'objavljeno') continue;
+    const shown = { ...e, moduli: (e.moduli ?? []).filter((m: { status?: string }) => (m.status ?? 'objavljeno') === 'objavljeno') };
+    expect(JSON.stringify(shown), e.slug).not.toMatch(/\[[^\]"]+\]/);
+  }
+});
+test('the founder is described as an author of professional books without a count', () => {
+  const books = 'autor stručnih knjiga i publikacija iz oblasti psihijatrije i bolesti zavisnosti';
+  const sources = ['src/pages/index.astro', 'src/pages/o-nama.astro', 'src/pages/dr-dragan-vukadinovic.astro', join(ROOT, 'tim/osnivac.json')];
+  for (const f of sources) {
+    const s = readFileSync(f, 'utf8');
+    expect(s, f).not.toMatch(/četiri knjig|autorske knjige/i);
+    expect(s.toLowerCase(), f).toContain(books);
+  }
+});

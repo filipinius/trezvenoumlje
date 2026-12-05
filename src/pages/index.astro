@@ -30,7 +30,7 @@ const STATS = [
   { value: '≈35', label: 'godina u zdravstvu' },
   { value: '1.000+', label: 'pacijenata kroz odeljenje' },
   { value: '2000.', label: 'specijalista psihijatrije' },
-  { value: '4', label: 'autorske knjige' },
+  { value: '2020.', label: 'onlajn inicijativa „Trezvenoumlje“' },
 ];
 
 // "Kome pomažemo": the family audiences come from the collection, the organisation audiences are page copy.
@@ -89,7 +89,7 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
         <span class="nadnaslov">Osnivač</span>
         <h2 id="osnivac-h">Dr Dragan Vukadinović</h2>
         <p class="founder-lead">Specijalista psihijatrije i subspecijalista za bolesti zavisnosti, sa oko 35 godina rada u zdravstvu. Od 2009. radi na odeljenju za narkomaniju, gotovo sve vreme kao načelnik.</p>
-        <p class="founder-more">Predavao je psihijatriju u srednjoj medicinskoj školi, autor je četiri knjige i stručnih radova, a javnosti je poznat po medijskim nastupima i onlajn inicijativi „Trezvenoumlje“ iz vremena pandemije.</p>
+        <p class="founder-more">Predavao je psihijatriju u srednjoj medicinskoj školi. Javnosti je poznat kao autor stručnih knjiga i publikacija iz oblasti psihijatrije i bolesti zavisnosti, po medijskim nastupima i po onlajn inicijativi „Trezvenoumlje“ iz vremena pandemije.</p>
         <dl class="stats">
           {STATS.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
         </dl>

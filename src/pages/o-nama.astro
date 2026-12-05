@@ -29,7 +29,7 @@ const PHASES = [
 ];
 const VALUES = ['Stručnost', 'Poverenje', 'Dostojanstvo', 'Neosuđivanje', 'Porodica', 'Prevencija', 'Odgovornost', 'Jasne profesionalne granice'];
 const LIMITS = ['medicinske preglede', 'postavljanje dijagnoze', 'propisivanje lekova', 'lečenje akutnih stanja', 'laboratorijsko testiranje', 'vođenje zdravstvenog kartona'];
-const CREDENTIALS = ['specijalista psihijatrije', 'subspecijalista za bolesti zavisnosti', 'autor četiri knjige'];
+const CREDENTIALS = ['specijalista psihijatrije', 'subspecijalista za bolesti zavisnosti', 'autor stručnih knjiga i publikacija iz oblasti psihijatrije i bolesti zavisnosti'];
 
 const team = (await getVisible('tim')).sort((a, b) => a.data.redosled - b.data.redosled);
 const dialogId = (slug: string) => `tim-${slug}`;

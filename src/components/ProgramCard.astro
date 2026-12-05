@@ -25,10 +25,12 @@ const hasPrice = priceLabel(p.prikazCene, p.cena) !== null;
   </div>
   <Heading>{p.naziv}</Heading>
   <p class="program-text">{p.opis}</p>
-  <dl class="program-facts">
-    <div><dt>Format</dt><Text as="dd" value={p.format} /></div>
-    {hasPrice && <div><dt>Cena paketa</dt><dd><PriceNote prikaz={p.prikazCene} cena={p.cena} /></dd></div>}
-  </dl>
+  {(p.format || hasPrice) && (
+    <dl class="program-facts">
+      {p.format && <div><dt>Format</dt><Text as="dd" value={p.format} /></div>}
+      {hasPrice && <div><dt>Cena paketa</dt><dd><PriceNote prikaz={p.prikazCene} cena={p.cena} /></dd></div>}
+    </dl>
+  )}
   <a class="program-link" href={href(`/programi/${p.slug}/`)} aria-label={`Pogledajte program: ${p.naziv}`}>Pogledajte program <span aria-hidden="true">→</span></a>
 </Card>
 <style>
