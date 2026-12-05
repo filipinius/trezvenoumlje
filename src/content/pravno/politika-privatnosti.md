@@ -25,7 +25,7 @@ Samo čitanje sajta ne zahteva nikakve podatke o vama. Sajt nema naloge ni prija
 
 ## Podaci koje vas molimo da ne šaljete
 
-Podaci o zdravlju spadaju u posebne vrste podataka o ličnosti i uživaju pojačanu zaštitu. Zato vas molimo da nam Viberom ni e-mailom ne šaljete dijagnoze, spiskove lekova, laboratorijske nalaze, medicinsku dokumentaciju, JMBG, fotografije ličnih dokumenata ni podatke o trećim licima.
+Podaci o zdravlju spadaju u posebne vrste podataka o ličnosti i uživaju pojačanu zaštitu. Zato vas molimo da nam ni Viberom ni e-mailom ne šaljete dijagnoze, spiskove lekova, laboratorijske nalaze, medicinsku dokumentaciju, JMBG, fotografije ličnih dokumenata ni podatke o trećim licima.
 
 Ako nam takve podatke ipak pošaljete, koristićemo ih samo da odgovorimo na vaš upit i nećemo ih čuvati duže nego što je za to potrebno.
 
@@ -55,7 +55,7 @@ Podatke ne prodajemo i ne ustupamo trećim licima u komercijalne svrhe. Nadležn
 
 ## Prenos podataka van Republike Srbije
 
-Navedeni pružaoci usluga (Cloudflare, Google i Viber) mogu obrađivati podatke na serverima izvan Republike Srbije. Takav prenos vršimo samo uz mere zaštite koje zakon predviđa: standardne ugovorne klauzule i druge mere zaštite koje ti pružaoci usluga primenjuju.
+Navedeni pružaoci usluga (Cloudflare, Google i Viber) mogu obrađivati podatke na serverima izvan Republike Srbije. Takav prenos vršimo samo uz mere zaštite koje zakon predviđa: standardne ugovorne klauzule i druge mere koje ti pružaoci usluga primenjuju.
 
 ## Koliko dugo čuvamo podatke
 
