@@ -1,11 +1,9 @@
 ---
 naslov: "Politika kolačića"
 slug: "kolacici"
-status: "nacrt"
-datumIzmene: 2026-10-08
+status: "objavljeno"
+datumIzmene: 2026-12-05
 ---
-
-[TEKST ČEKA PRAVNU PROVERU]
 
 Ova stranica objašnjava da li i kako sajt centra Trezvenoumlje koristi kolačiće i slične tehnologije.
 
@@ -28,17 +26,13 @@ Na sajtu se ne koriste:
 
 Fontovi i slike isporučuju se sa samog sajta, tako da pri učitavanju stranice vaš pregledač ne kontaktira druge servise.
 
-## Kontakt forma
-
-Ono što upišete u kontakt formu ne čuva se u vašem pregledaču. Posle slanja polja se prazne, a u adresi stranice ne ostaje ništa od unetog.
-
 ## Sadržaj trećih strana
 
 **Video-snimci.** Snimci medijskih nastupa nalaze se na YouTube-u. Na stranici je prikazana samo slika snimka sa našeg sajta. YouTube plejer se učitava tek kada kliknete na snimak, i to u režimu sa pojačanom privatnošću. Od tog trenutka Google može da koristi sopstvene kolačiće i slične tehnologije, po svojim pravilima. Ako ne želite da se to desi, nemojte pokretati snimak.
 
 **Spoljne veze.** Veze ka Facebook stranici centra, knjižari izdavača i drugim sajtovima vode van ovog sajta. Kolačiće na tim sajtovima uređuju njihova pravila.
 
-**Viber, e-mail i telefon.** Dugmad „Pozovite nas“ i „Pošaljite Viber poruku“ samo otvaraju odgovarajuću aplikaciju na vašem uređaju. Sajt pri tome ne šalje nikakve podatke.
+**Viber, e-mail i telefon.** Sajt nema kontakt formu. Veze za poziv, Viber poruku i e-mail samo otvaraju odgovarajuću aplikaciju na vašem uređaju. Sajt pri tome ne šalje nikakve podatke.
 
 ## Hosting i tehnički zapisi
 

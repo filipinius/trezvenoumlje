@@ -1,11 +1,9 @@
 ---
 naslov: "Priroda usluga"
 slug: "priroda-usluga"
-status: "nacrt"
-datumIzmene: 2026-10-08
+status: "objavljeno"
+datumIzmene: 2026-12-05
 ---
-
-[TEKST ČEKA PRAVNU PROVERU]
 
 Ova stranica jasno kaže šta centar Trezvenoumlje jeste, šta nije i gde je granica njegove uloge. Molimo vas da je pročitate pre nego što zakažete razgovor.
 
@@ -41,7 +39,7 @@ Kada tim proceni da je potrebna zdravstvena usluga, uputiće vas izabranom lekar
 
 ## Hitne situacije
 
-Centar nije hitna služba i ne može da reaguje u krizi. Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite [BROJ HITNE SLUŽBE] ili se odmah obratite najbližoj zdravstvenoj ustanovi.
+Centar nije hitna služba i ne može da reaguje u krizi. Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite Hitnu pomoć na 194 ili se odmah obratite najbližoj zdravstvenoj ustanovi.
 
 Ako se stanje pogorša dok čekate odgovor na upit ili zakazani termin, ne čekajte nas.
 

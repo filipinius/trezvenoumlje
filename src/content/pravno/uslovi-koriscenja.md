@@ -1,11 +1,9 @@
 ---
 naslov: "Uslovi korišćenja"
 slug: "uslovi-koriscenja"
-status: "nacrt"
-datumIzmene: 2026-10-08
+status: "objavljeno"
+datumIzmene: 2026-12-05
 ---
-
-[TEKST ČEKA PRAVNU PROVERU]
 
 Ovi uslovi uređuju korišćenje sajta centra Trezvenoumlje. Korišćenjem sajta prihvatate uslove u celini. Ako se sa njima ne slažete, molimo vas da sajt ne koristite.
 
@@ -25,7 +23,7 @@ Odluke o zdravlju donosite u dogovoru sa lekarom. Nemojte odlagati traženje str
 
 ## Hitne situacije
 
-Centar nije hitna služba. Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite [BROJ HITNE SLUŽBE] ili se odmah obratite najbližoj zdravstvenoj ustanovi. Upiti poslati preko sajta, Vibera ili e-maila ne čitaju se odmah.
+Centar nije hitna služba. Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite Hitnu pomoć na 194 ili se odmah obratite najbližoj zdravstvenoj ustanovi. Poruke poslate Viberom ili e-mailom ne čitaju se odmah.
 
 ## Upiti i dogovaranje razgovora
 
@@ -48,7 +46,7 @@ Korice knjiga i kadrovi iz medijskih nastupa prikazani su radi informisanja, a p
 Sajt koristite u skladu sa zakonom i ovim uslovima. Nije dozvoljeno:
 
 - ometati rad sajta ili pokušavati neovlašćen pristup njegovim sistemima;
-- slati preko forme neistinite, uvredljive ili nezakonite sadržaje, kao ni neželjene poruke;
+- slati centru neistinite, uvredljive ili nezakonite sadržaje, kao ni neželjene poruke;
 - automatizovano preuzimati sadržaj sajta u obimu koji opterećuje njegov rad;
 - predstavljati sadržaj sajta kao sopstveni.
 
@@ -68,4 +66,4 @@ Centar može da menja sadržaj sajta i ove uslove. Izmenjeni uslovi važe od obj
 
 ## Merodavno pravo i rešavanje sporova
 
-Na ove uslove primenjuje se pravo Republike Srbije. Sporove ćemo nastojati da rešimo dogovorom. Ako to ne uspe, nadležan je stvarno nadležni sud u [MESTO NADLEŽNOG SUDA].
+Na ove uslove primenjuje se pravo Republike Srbije. Sporove ćemo nastojati da rešimo dogovorom. Ako to ne uspe, spor rešava stvarno nadležni sud u Nišu.
