@@ -11,7 +11,7 @@ import { localBusiness } from '../lib/jsonld';
 import { FREE_FIRST_LEAD, FREE_FIRST_REST, FURTHER_CONVERSATIONS, STEPS, VIDEO_STEPS } from '../lib/kontakt';
 import { href, isPreview, site } from '../lib/site';
 
-const INTRO = 'Ako niste sigurni koji je sledeći korak, javite nam se. Dovoljni su ime ili inicijali i jedan način kontakta.';
+const INTRO = 'Ako niste sigurni koji je sledeći korak, javite nam se: pozovite nas, pišite nam na Viber ili pošaljite e-mail.';
 
 const seo = { title: 'Zakažite razgovor', description: INTRO, path: '/kontakt/' };
 const breadcrumbs = [
@@ -36,7 +36,7 @@ const TYPES = [
 ];
 ---
 <BaseLayout seo={seo} breadcrumbs={breadcrumbs} renderBreadcrumbs={false} jsonLd={business ? [business] : []}>
-  <div class="container page">
+  <div class:list={['container page', { 'page-direct': !isPreview }]}>
     <div class="about">
       <div class="hero">
         <Breadcrumbs items={breadcrumbs} />
@@ -220,6 +220,16 @@ const TYPES = [
   .panel {
     flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px;
     padding: clamp(24px, 3vw, 40px); background: var(--bela); border: 1px solid var(--linija); border-radius: var(--radius-l);
+  }
+  /* Published site on a narrow screen: the columns stack, and the direct channels follow the intro instead of
+     waiting below the steps and lists. `display: contents` lifts the intro column's children into the page flex. */
+  @media (max-width: 999px) {
+    .page-direct { row-gap: 24px; }
+    .page-direct .about { display: contents; }
+    .page-direct .about > :global(*), .page-direct .panel-direct, .page-direct .video { flex: 1 1 100%; order: 2; }
+    .page-direct .hero, .page-direct .intro { order: 0; }
+    .page-direct .panel-direct { order: 1; }
+    .page-direct .video { order: 3; margin-top: 24px; }
   }
   .preview-note { padding: 8px 12px; border-radius: 8px; background: var(--pesak); font-size: var(--tekst-sitan); }
   .no-js { display: flex; flex-direction: column; gap: 10px; }
