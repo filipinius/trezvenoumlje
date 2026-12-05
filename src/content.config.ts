@@ -13,6 +13,7 @@ export const collections = {
   ciljneGrupe: data('ciljneGrupe', s.ciljnaGrupaSchema), b2b: data('b2b', s.b2bSchema),
   clanci: md('clanci', s.clanakSchema), knjige: data('knjige', s.knjigaSchema),
   tim: data('tim', s.timSchema), mediji: data('mediji', s.medijSchema),
+  edukacije: data('edukacije', s.edukacijaSchema),
   pitanja: data('pitanja', s.pitanjeSchema), nedelje: data('nedelje', s.nedeljaSchema),
   price: data('price', s.pricaSchema), pravno: md('pravno', s.pravnoSchema),
   podesavanja: data('podesavanja', s.podesavanjaSchema),

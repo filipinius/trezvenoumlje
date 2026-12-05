@@ -26,6 +26,7 @@ Sav sadržaj je u `src/content/<kolekcija>/`:
 - `knjige/` knjige
 - `tim/` članovi tima
 - `mediji/` medijska pojavljivanja
+- `edukacije/` realizovane edukacije (paneli, predavanja)
 - `pitanja/` najčešća pitanja
 - `nedelje/` sadržaj po nedeljama
 - `price/` priče („Pričamo priču“)
@@ -163,6 +164,19 @@ Polja zajednička kolekcijama iz tabela ispod (osim `pitanja` i `podesavanja`):
 | `link` | ne | adresa objave, počinje sa `http://` ili `https://` | `https://example.rs/emisija` |
 | `opis` | ne | kratak opis, prikazan na kartici i u prozoru sa videom | `Studijski razgovor na temu…` |
 | `redosled` | ne | redni broj u listi (podrazumevano `0`); isti brojevi se ređaju po naslovu | `2` |
+
+### `edukacije` (realizovane edukacije)
+
+Prikazuju se samo tekstom, bez fotografija, u odeljku „Realizovane edukacije“ na stranici Knjige i mediji, od najnovije ka starijoj. Novi događaj je novi `.json` fajl u `src/content/edukacije/`.
+
+| Polje | Obavezno | Značenje | Primer |
+|---|---|---|---|
+| `naziv` | da | naziv događaja, bez navodnika (sajt ih dodaje) | `Nisi sam – Karavan oporavka` |
+| `slug` | da | oznaka unosa (isto kao ime fajla) | `nisi-sam-karavan-oporavka` |
+| `vrsta` | da | `panel` ili `predavanje` | `panel` |
+| `mesto` | da | mesto održavanja | `Niš` |
+| `datum` | da | dan održavanja, u obliku `GGGG-MM-DD`; na sajtu se ispisuje kao „18. novembar 2026.“ | `2026-11-18` |
+| `status` | da | `nacrt`, `pregled` ili `objavljeno` | `objavljeno` |
 
 ### `pravno` (pravne stranice, `.md`)
 

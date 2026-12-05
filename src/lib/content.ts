@@ -25,6 +25,12 @@ export async function getArticles() {
     (a, b) => (b.data.datum?.getTime() ?? 0) - (a.data.datum?.getTime() ?? 0) || a.data.slug.localeCompare(b.data.slug),
   );
 }
+/** Visible completed educations, newest first; on the same day in slug order so the build is repeatable. */
+export async function getEducations() {
+  return (await getVisible('edukacije')).sort(
+    (a, b) => b.data.datum.getTime() - a.data.datum.getTime() || a.data.slug.localeCompare(b.data.slug),
+  );
+}
 /** Visible stories of "Pričamo priču", in book order. */
 export async function getStories() {
   return (await getVisible('price')).sort((a, b) => a.data.n - b.data.n);

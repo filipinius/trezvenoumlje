@@ -130,6 +130,22 @@ test('a book page gives the bibliographic data and the way to order it from the 
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('completed educations follow the media appearances, newest first, as text only', async ({ page }) => {
+  await page.goto('knjige/');
+  const section = page.getByRole('region', { name: 'Realizovane edukacije' });
+  await expect(section.getByRole('heading', { level: 2, name: 'Realizovane edukacije' })).toBeVisible();
+  expect(await page.locator('#edukacije').evaluate((el) => el.compareDocumentPosition(document.querySelector('#mediji')!) & Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
+  const items = section.getByRole('listitem');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText('Predavanje „Moj život – moj izbor“');
+  await expect(items.nth(0)).toContainText('Divljana, 26. novembar 2026.');
+  await expect(items.nth(0).locator('time')).toHaveAttribute('datetime', '2026-11-26');
+  await expect(items.nth(1)).toContainText('Panel „Nisi sam – Karavan oporavka“');
+  await expect(items.nth(1)).toContainText('Niš, 18. novembar 2026.');
+  await expect(items.nth(1).locator('time')).toHaveAttribute('datetime', '2026-11-18');
+  await expect(section.locator('img')).toHaveCount(0);
+});
+
 test('knjige/ does not scroll sideways', async ({ page }) => {
   await page.goto('knjige/');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
