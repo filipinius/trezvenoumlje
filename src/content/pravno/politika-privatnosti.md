@@ -51,7 +51,7 @@ Upite vide samo ovlašćena lica centra, koja su obavezana na poverljivost.
 
 Za pojedine poslove oslanjamo se na pružaoce usluga koji podatke obrađuju po našem nalogu ili kao samostalni rukovaoci:
 
-- hosting sajta: Loopia d.o.o., Niš, Republika Srbija;
+- hosting sajta: Cloudflare, Inc., San Francisco, SAD;
 - prijem upita iz forme: [NAČIN PRIJEMA UPITA];
 - e-mail i video razgovori: Google (Gmail, Google Meet);
 - poruke i pozivi: Viber.
