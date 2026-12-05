@@ -86,6 +86,13 @@ export const medijSchema = z.object({
   slicica: z.string().regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*\.webp$/, 'Sličica: putanja do .webp fajla u src/assets/img/').optional(),
   link: z.string().regex(/^https?:\/\//).optional(), opis: text.optional(), redosled: z.number().int().default(0),
 });
+// A completed education (panel, lecture) listed on the books and media page. Text only, no photo.
+export const VRSTE_EDUKACIJA = ['panel', 'predavanje'] as const;
+export const edukacijaSchema = z.object({
+  status, naziv: text, slug, vrsta: z.enum(VRSTE_EDUKACIJA), mesto: text,
+  // Calendar day as YYYY-MM-DD, kept as UTC midnight (see src/lib/date.ts).
+  datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Datum: GGGG-MM-DD').pipe(z.coerce.date()),
+});
 export const pitanjeSchema = z.object({
   status, id: stableId, pitanje: text, odgovor: text, kategorija: z.enum(KATEGORIJE_PITANJA), redosled: z.number().int(),
 });

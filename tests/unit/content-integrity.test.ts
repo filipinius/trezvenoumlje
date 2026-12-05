@@ -26,7 +26,7 @@ test('no service or program exposes a price', () => {
   }
 });
 test('slugs are unique per collection', () => {
-  for (const dir of ['usluge', 'programi', 'ciljneGrupe', 'b2b', 'knjige', 'tim', 'mediji']) {
+  for (const dir of ['usluge', 'programi', 'ciljneGrupe', 'b2b', 'knjige', 'tim', 'mediji', 'edukacije']) {
     const slugs = json(dir).map((e) => e.slug);
     expect(new Set(slugs).size, dir).toBe(slugs.length);
   }
@@ -196,4 +196,14 @@ test('the founder is described as an author of professional books without a coun
   expect(stats.match(/\{ value:/g)).toHaveLength(4);
   expect(stats).toMatch(/knjig/);
   expect(stats).not.toMatch(/value: '\d+'[^}]*knjig/);
+});
+test('completed educations are published, text only, with the owner-supplied titles, places and dates', () => {
+  const byslug = Object.fromEntries(json('edukacije').map((e) => [e.slug, e]));
+  expect(Object.keys(byslug).sort()).toEqual(['moj-zivot-moj-izbor', 'nisi-sam-karavan-oporavka']);
+  expect(byslug['nisi-sam-karavan-oporavka']).toEqual({
+    naziv: 'Nisi sam – Karavan oporavka', slug: 'nisi-sam-karavan-oporavka', vrsta: 'panel', mesto: 'Niš', datum: '2026-11-18', status: 'objavljeno',
+  });
+  expect(byslug['moj-zivot-moj-izbor']).toEqual({
+    naziv: 'Moj život – moj izbor', slug: 'moj-zivot-moj-izbor', vrsta: 'predavanje', mesto: 'Divljana', datum: '2026-11-26', status: 'objavljeno',
+  });
 });

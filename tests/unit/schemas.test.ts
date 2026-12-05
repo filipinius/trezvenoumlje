@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { b2bSchema, clanakSchema, knjigaSchema, medijSchema, pitanjeSchema, podesavanjaSchema, pravnoSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
+import { b2bSchema, clanakSchema, edukacijaSchema, knjigaSchema, medijSchema, pitanjeSchema, podesavanjaSchema, pravnoSchema, pricaSchema, uslugaSchema } from '../../src/content/schemas';
 import { priceLabel } from '../../src/lib/price';
 
 describe('uslugaSchema', () => {
@@ -98,6 +98,27 @@ describe('medijSchema', () => {
     expect(medijSchema.parse(base).redosled).toBe(0);
     expect(medijSchema.parse({ ...base, redosled: 3 }).redosled).toBe(3);
     expect(() => medijSchema.parse({ ...base, redosled: 1.5 })).toThrow();
+  });
+});
+
+describe('edukacijaSchema', () => {
+  const base = { naziv: 'Moj život – moj izbor', slug: 'moj-zivot-moj-izbor', vrsta: 'predavanje', mesto: 'Divljana', datum: '2026-11-26', status: 'objavljeno' };
+  test('reads the date as a calendar day at UTC midnight', () => {
+    expect(edukacijaSchema.parse(base).datum.toISOString()).toBe('2026-11-26T00:00:00.000Z');
+  });
+  test('the date must be written as YYYY-MM-DD', () => {
+    expect(() => edukacijaSchema.parse({ ...base, datum: '26.11.2026.' })).toThrow();
+    expect(() => edukacijaSchema.parse({ ...base, datum: '2026-13-01' })).toThrow();
+    expect(() => edukacijaSchema.parse({ ...base, datum: undefined })).toThrow();
+  });
+  test('the kind is a panel or a lecture', () => {
+    expect(edukacijaSchema.parse({ ...base, vrsta: 'panel' }).vrsta).toBe('panel');
+    expect(() => edukacijaSchema.parse({ ...base, vrsta: 'radionica' })).toThrow();
+  });
+  test('status is required and Cyrillic is rejected', () => {
+    const { status: _status, ...noStatus } = base;
+    expect(() => edukacijaSchema.parse(noStatus)).toThrow();
+    expect(() => edukacijaSchema.parse({ ...base, mesto: 'Дивљана' })).toThrow(/latinic/i);
   });
 });
 

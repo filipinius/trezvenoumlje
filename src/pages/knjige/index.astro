@@ -1,5 +1,5 @@
 ---
-// The founder's public work on one page: the books first, the media appearances below them.
+// The founder's public work on one page: the books first, the media appearances below them, then the completed educations.
 // The books are the "Knjige i publikacije" section of the Resources artboard.
 // A book with its own section of the site (`spoljnaStranica`) is a band that links there; the others open "Kako do knjige".
 import { Image } from 'astro:assets';
@@ -11,14 +11,15 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import Text from '../../components/Text.astro';
 import VideoCard from '../../components/VideoCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getVisible } from '../../lib/content';
+import { getEducations, getVisible } from '../../lib/content';
+import { formatDate, isoDate } from '../../lib/date';
 import { getImageAsset } from '../../lib/images';
 import { bookPath, coverAlt, hasDetailPage } from '../../lib/knjige';
 import { href } from '../../lib/site';
 
 const seo = {
   title: 'Knjige i medijski nastupi',
-  description: 'Knjige, publikacije i medijski nastupi dr Dragana Vukadinovića, osnivača centra Trezvenoumlje.',
+  description: 'Knjige, publikacije, medijski nastupi i realizovane edukacije dr Dragana Vukadinovića, osnivača centra Trezvenoumlje.',
   path: '/knjige/',
 };
 const breadcrumbs = [
@@ -36,6 +37,9 @@ const dialogId = (slug: string) => `knjiga-${slug}`;
 const media = (await getVisible('mediji')).sort(
   (a, b) => a.data.redosled - b.data.redosled || a.data.naslov.localeCompare(b.data.naslov, 'sr-Latn'),
 );
+// Text only, newest first (src/lib/content.ts).
+const educations = await getEducations();
+const VRSTA: Record<(typeof educations)[number]['data']['vrsta'], string> = { panel: 'Panel', predavanje: 'Predavanje' };
 const present = (...values: (string | undefined)[]) => values.filter((v): v is string => !!v);
 ---
 <BaseLayout seo={seo} breadcrumbs={breadcrumbs} renderBreadcrumbs={false}>
@@ -123,6 +127,23 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
       </script>
     </section>
   )}
+
+  {educations.length > 0 && (
+    <section id="edukacije" aria-labelledby="edukacije-h">
+      <div class="container educations">
+        <h2 id="edukacije-h">Realizovane edukacije</h2>
+        <ul class="education-list">
+          {educations.map(({ data: e }) => (
+            <li class="education">
+              <p class="education-title">{VRSTA[e.vrsta]} „<Text value={e.naziv} />“</p>
+              <p class="education-meta"><Text value={e.mesto} />, <time datetime={isoDate(e.datum)}>{formatDate(e.datum)}</time></p>
+              <StatusBadge status={e.status} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <style>
@@ -176,6 +197,15 @@ const present = (...values: (string | undefined)[]) => values.filter((v): v is s
   .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; }
   /* The sticky header must not cover the heading a link to #mediji jumps to. */
   #mediji { scroll-margin-top: 80px; }
+
+  /* Realizovane edukacije */
+  .educations { display: flex; flex-direction: column; gap: 24px; padding-block: clamp(48px, 6vw, 80px); }
+  .education-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linija); }
+  .education { display: flex; flex-direction: column; gap: 4px; padding-block: 16px; border-bottom: 1px solid var(--linija); }
+  .education p { margin: 0; }
+  .education-title { font-family: var(--font-naslov); font-weight: 600; font-size: var(--uvod); line-height: 1.35; }
+  .education-meta { color: var(--tekst-prigusen); }
+  #edukacije { scroll-margin-top: 80px; }
 
   /* Overlay „Kako do knjige“ */
   .book-facts { display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; margin: 0; }
