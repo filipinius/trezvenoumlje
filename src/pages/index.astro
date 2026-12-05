@@ -84,7 +84,7 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
 
   <section class="band band-sand" aria-labelledby="osnivac-h">
     <div class="container founder">
-      <Image class="founder-photo" src={getImageAsset('osnivac.webp')} alt="dr Dragan Vukadinović" width={380} loading="lazy" />
+      <Image class="founder-photo" src={getImageAsset('naslovna222.webp')} alt="Dr Dragan Vukadinović, osnivač centra Trezvenoumlje" width={480} loading="lazy" />
       <div class="founder-text">
         <span class="nadnaslov">Osnivač</span>
         <h2 id="osnivac-h">Dr Dragan Vukadinović</h2>
@@ -245,8 +245,8 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
   /* Founder */
   .founder { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; }
   .founder-photo {
-    flex: 0 1 380px; min-width: 260px; width: 380px; max-width: 100%; height: auto;
-    aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-l); display: block;
+    flex: 0 1 480px; min-width: 260px; width: 480px; max-width: 100%; height: auto;
+    aspect-ratio: 1242 / 1023; border-radius: var(--radius-l); display: block;
   }
   .founder-text { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
   .founder-text p { margin: 0; }
@@ -312,7 +312,7 @@ const articles = ARTICLE_CATEGORIES.flatMap((category) => visibleArticles.filter
     .slogan { font-size: 1.25rem; }
 
     .founder { gap: 16px; }
-    .founder-photo { flex: none; width: 100%; aspect-ratio: 4 / 3; object-position: center 35%; border-radius: var(--radius-m); }
+    .founder-photo { flex: none; width: 100%; border-radius: var(--radius-m); }
     .founder-text { flex-basis: 100%; gap: 16px; }
     .founder-lead { font-size: var(--tekst-vel); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding-top: 16px; }
