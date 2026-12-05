@@ -160,7 +160,7 @@ function postalAddress(adresa: string) {
 /** `null` until the phone and the address are real: no placeholder may be published as business data. */
 export function localBusiness(
   cfg: EnvConfig,
-  s: { naziv: string; telefon: string; adresa: string; radnoVreme: string },
+  s: { naziv: string; telefon: string; adresa: string; radnoVreme?: string },
 ) {
   if (!filled(s.telefon) || !filled(s.adresa)) return null;
   return {

@@ -104,8 +104,10 @@ export const pravnoSchema = z.object({
   datumIzmene: z.coerce.date().optional(),
 });
 export const podesavanjaSchema = z.object({
-  naziv: text, podnaslov: text, slogan: text, email: text, telefon: text, adresa: text, radnoVreme: text,
-  hitnaSluzba: text, poslovniPodaci: text, rokOdgovora: text, rokCuvanja: text, facebook: text,
+  naziv: text, podnaslov: text, slogan: text, email: text, telefon: text, adresa: text,
+  hitnaSluzba: text, poslovniPodaci: text, rokCuvanja: text, facebook: text,
+  // Opening hours, once the centre confirms them: left out, nothing is shown and no openingHours goes to structured data.
+  radnoVreme: text.optional(),
   // Address of the centre's Facebook page (a named page or a numeric profile id): makes the footer's Facebook line a link.
   facebookUrl: z.string().regex(
     /^https:\/\/www\.facebook\.com\/(?:profile\.php\?id=\d+|[^/\s?]+\/?)$/,

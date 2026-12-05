@@ -1,6 +1,6 @@
 # Trezvenoumlje: javni sajt
 
-Statički sajt centra Trezvenoumlje (Astro). Sadrži usluge, programe, priče, članke, knjige, tim, medije, najčešća pitanja i kontakt formu. Sajt radi i bez JavaScript-a, ne šalje zahteve ka trećim stranama pri učitavanju, a video se učitava tek posle klika.
+Statički sajt centra Trezvenoumlje (Astro). Sadrži usluge, programe, priče, članke, knjige, tim, medije, najčešća pitanja i kontakt (telefon, Viber, e-mail; forma za upit postoji samo u dev pregledu dok ne dobije server). Sajt radi i bez JavaScript-a, ne šalje zahteve ka trećim stranama pri učitavanju, a video se učitava tek posle klika.
 
 ## Pokretanje
 
@@ -172,17 +172,18 @@ Polja zajednička kolekcijama iz tabela ispod (osim `pitanja` i `podesavanja`):
 | `slug` | da | adresa: `/<slug>/` | `politika-privatnosti` |
 | `datumIzmene` | ne | datum poslednje izmene | `2026-10-03` |
 
-### `podesavanja` (jedan fajl, `sajt.json`; sva polja su obavezna osim `viber` i `facebookUrl`, nema `status`)
+### `podesavanja` (jedan fajl, `sajt.json`; sva polja su obavezna osim `viber`, `facebookUrl` i `radnoVreme`, nema `status`)
 
 | Polje | Značenje | Primer |
 |---|---|---|
 | `naziv`, `podnaslov`, `slogan` | ime centra, opis ispod imena i slogan na početnoj | `Trezvenoumlje` |
-| `email`, `telefon`, `radnoVreme` | kontakt podaci; veza „Pozovite“ bira broj u međunarodnom obliku (`064 …` postaje `+38164…`) | `[TELEFON]` |
+| `email`, `telefon` | kontakt podaci; veza „Pozovite“ bira broj u međunarodnom obliku (`064 …` postaje `+38164…`) | `[TELEFON]` |
+| `radnoVreme` | nije obavezno: radno vreme, unosi se tek kada je potvrđeno. Kada postoji, prikazuje se na stranici Kontakt ispod sedišta i ulazi u strukturirane podatke (`openingHours`); dok ga nema, ne prikazuje se nigde | `ponedeljak–petak, 9–17 h` |
 | `adresa` | poslovno sedište u obliku „ulica i broj, mesto (opština), Srbija“; na stranici Kontakt i u podnožju prikazuje se kao „Poslovno sedište: …“, a u strukturiranim podacima stranice Kontakt kao poštanska adresa | `Trstenička 14, Niš (Palilula), Srbija` |
 | `viber` | nije obavezno: broj na koji je prijavljen Viber, u međunarodnom obliku (`+` i 8 do 15 cifara, bez razmaka). Kada postoji, na početnoj i na stranici Kontakt prikazuje se dugme „Pošaljite Viber poruku“, a u podnožju i meniju (na ekranima užim od 900 px) veza „Viber“ | `+381111234567` |
 | `hitnaSluzba` | broj hitne službe u napomeni o hitnim slučajevima | `[BROJ HITNE SLUŽBE]` |
 | `poslovniPodaci` | poslovno ime, matični broj i PIB u podnožju (sedište je u polju `adresa`) | `[PUNI POSLOVNI PODACI POSLE REGISTRACIJE]` |
-| `rokOdgovora`, `rokCuvanja` | rok odgovora na upit i rok čuvanja upita | `[BROJ] radnih dana` |
+| `rokCuvanja` | rok čuvanja upita (prikazuje se samo uz formu, koja postoji samo u dev pregledu) | `[ROK ČUVANJA]` |
 | `facebook` | tekst o Facebook stranici u podnožju; kada postoji `facebookUrl`, čita se samo čitačima ekrana kao naziv ikonice | `Facebook: Edukacija Trezvenoumlje` |
 | `facebookUrl` | nije obavezno: adresa Facebook stranice centra, `https://www.facebook.com/<naziv>/` ili `https://www.facebook.com/profile.php?id=<broj>`. Kada postoji, u podnožju je umesto teksta Facebook ikonica sa vezom | `https://www.facebook.com/profile.php?id=61596610113845` |
 

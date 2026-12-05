@@ -105,6 +105,16 @@ test('page states the dev-preview status and the emergency note', async ({ page 
   await expect(page.getByRole('main')).toContainText('Centar nije hitna služba');
 });
 
+test('the free first conversation is stated, with no response deadline and no unconfirmed hours', async ({ page }) => {
+  await page.goto('kontakt/');
+  const main = page.getByRole('main');
+  await expect(main.locator('.free-first')).toHaveText(
+    'Prvi informativni video razgovor je bez naknade. Kada dogovorimo termin, poslaćemo vam Google Meet link na e-mail.',
+  );
+  await expect(main).not.toContainText('radnih dana');
+  await expect(main).not.toContainText('RADNO VREME');
+});
+
 test('direct contact: phone and e-mail are links, beside the three ways to reach the centre', async ({ page, isMobile }) => {
   await page.goto('kontakt/');
   const direct = page.locator('address.direct');
@@ -139,16 +149,18 @@ test('direct contact: phone and e-mail are links, beside the three ways to reach
   }
 });
 
-test('the video conversation is explained in four steps, with no public video link', async ({ page }) => {
+test('the video conversation is explained in three steps, with no payment step and no public video link', async ({ page }) => {
   await page.goto('kontakt/');
   await page.getByRole('link', { name: 'Zakažite video razgovor', exact: true }).click();
   await expect(page).toHaveURL(/\/kontakt\/#video-razgovor$/);
   const section = page.locator('#video-razgovor');
   await expect(section.getByRole('heading', { level: 2, name: 'Kako funkcioniše video razgovor?' })).toBeInViewport();
-  await expect(section.locator('ol > li')).toHaveCount(4);
+  await expect(section.locator('ol > li')).toHaveCount(3);
   await expect(section.locator('ol > li').first()).toContainText('Termin se prvo dogovara telefonom, Viberom ili e-mailom.');
-  await expect(section.locator('ol > li').nth(2)).toContainText('Google Meet');
+  await expect(section.locator('ol > li').nth(1)).toContainText('Google Meet');
+  await expect(section.locator('ol')).not.toContainText(/uplat/i);
   await expect(section).toContainText('Prvi informativni video razgovor je bez naknade.');
+  await expect(section).toContainText('Naredni razgovori, ako se naplaćuju, plaćaju se nakon dogovora.');
   await expect(section).toContainText('video razgovoru mogu da se priključe i dodatni članovi porodice');
   await expect(section).toContainText('Molimo da se osetljivi zdravstveni podaci ne šalju tim putem ako nisu neophodni.');
   // The meeting link is sent for the agreed appointment only: the page links to no meeting.
@@ -185,7 +197,7 @@ test.describe('without JavaScript', () => {
     });
     // E-mail, phone and the Viber link.
     expect(lines).toEqual([settings.email, settings.telefon, 'Viber']);
-    await expect(page.locator('#video-razgovor ol > li')).toHaveCount(4);
+    await expect(page.locator('#video-razgovor ol > li')).toHaveCount(3);
     await expect(page.locator('[data-contact-form]')).toBeHidden();
     await expect(page.getByRole('heading', { level: 1, name: 'Zakažite razgovor' })).toBeVisible();
   });

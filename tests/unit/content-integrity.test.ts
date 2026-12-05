@@ -155,3 +155,15 @@ test('the psychologist is a named, published team member with a filled-in profil
   expect(JSON.stringify(member)).not.toMatch(/\[[^\]"]+\]/);
   expect(member.napomena).toBeUndefined();
 });
+test('the pricing FAQ answers promise a free first video conversation and name no amount', () => {
+  const qs = json('pitanja');
+  const cost = qs.find((q) => q.id === 'koliko-kostaju-usluge');
+  const first = qs.find((q) => q.id === 'kako-izgleda-prvi-razgovor');
+  for (const q of [cost, first]) {
+    expect(q.status).toBe('objavljeno');
+    expect(q.odgovor).toMatch(/video razgovor (je )?bez naknade/);
+    expect(q.odgovor).not.toMatch(/\d/);
+  }
+  expect(cost.odgovor).toMatch(/kada dogovorimo termin/);
+  expect(first.odgovor).toMatch(/Google Meet link na e-mail/);
+});

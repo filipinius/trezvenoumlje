@@ -1,0 +1,29 @@
+---
+// The contact page's direct channels: the call / Viber / video buttons, the e-mail and phone links and the seat.
+// In preview it sits under the steps beside the request form; on the published site, which has no form, it takes the form's place.
+import { contactLinks } from '../lib/contact-links';
+import { getSettings } from '../lib/content';
+import ContactActions from './ContactActions.astro';
+import Text from './Text.astro';
+interface Props { heading?: boolean }
+const { heading = false } = Astro.props;
+const settings = await getSettings();
+const { tel, mailto } = contactLinks(settings);
+---
+<address class="direct">
+  {heading ? <h2 class="direct-title">Direktan kontakt</h2> : <strong class="direct-title">Direktan kontakt</strong>}
+  <ContactActions />
+  {mailto ? <a href={mailto}>{settings.email}</a> : <Text value={settings.email} />}
+  {tel ? <a href={tel}>{settings.telefon}</a> : <Text value={settings.telefon} />}
+  <Text class="direct-place" value={`Poslovno sedište: ${settings.adresa}`} />
+  {settings.radnoVreme && <Text class="direct-place" value={settings.radnoVreme} />}
+</address>
+<style>
+  address { font-style: normal; }
+  .direct { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .direct-title { margin: 0; font-family: var(--font-naslov); font-weight: 600; }
+  h2.direct-title { margin-bottom: 8px; font-size: var(--h3); }
+  .direct > a { display: inline-flex; align-items: center; min-height: 44px; }
+  .direct :global(.contact-actions) { margin-block: 6px 10px; }
+  .direct :global(.direct-place) { color: var(--tekst-prigusen); }
+</style>

@@ -104,7 +104,7 @@ describe('medijSchema', () => {
 describe('podesavanjaSchema', () => {
   const base = {
     naziv: 'Trezvenoumlje', podnaslov: 'Centar', slogan: 'Slogan', email: 'a@b.rs', telefon: '011 000 000', adresa: '[ADRESA]',
-    radnoVreme: '[RADNO VREME]', hitnaSluzba: '[BROJ]', poslovniPodaci: '[PODACI]', rokOdgovora: '[BROJ] radnih dana', rokCuvanja: '[ROK]', facebook: 'Facebook',
+    hitnaSluzba: '[BROJ]', poslovniPodaci: '[PODACI]', rokCuvanja: '[ROK]', facebook: 'Facebook',
   };
   test('facebookUrl is optional and must be a facebook.com page or profile address', () => {
     expect(podesavanjaSchema.parse(base).facebookUrl).toBeUndefined();
