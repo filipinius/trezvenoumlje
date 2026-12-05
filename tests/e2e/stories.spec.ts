@@ -217,7 +217,7 @@ test('without JavaScript a week link shows that week\'s intro and review in the 
   await ctx.close();
 });
 
-test('book page: program, overlays with bracketed values, Book and one FAQPage', async ({ page }) => {
+test('book page: program, overlays without placeholders, Book and one FAQPage', async ({ page }) => {
   await page.goto('pricamo-pricu/');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Pričamo priču');
@@ -233,8 +233,9 @@ test('book page: program, overlays with bracketed values, Book and one FAQPage',
 
   await main.getByRole('button', { name: 'Kako do knjige' }).click();
   const buy = page.getByRole('dialog', { name: 'Kako do knjige' });
-  await expect(buy).toContainText('[ŠTAMPANO / PDF]');
-  await expect(buy).toContainText('[CENA ILI „NA UPIT“]');
+  await expect(buy).toContainText('Pričamo priču – Radna sveska');
+  // The unconfirmed format and price notes were dropped from the book entry: no bracketed value is left.
+  await expect(buy).not.toContainText(/\[[^\]]+\]/);
   await expect(buy).not.toContainText(/\d\s*(RSD|din\b|€|EUR)/);
   await expect(buy.getByRole('link', { name: 'Pošaljite upit' })).toHaveAttribute('href', '/trezvenoumlje/kontakt/');
   await page.keyboard.press('Escape');

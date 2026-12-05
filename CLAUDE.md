@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Public website of the Trezvenoumlje centre: a static Astro 7 site (strict TypeScript, plain CSS, no UI framework), deployed as a dev preview to GitHub Pages. Site content, UI text and `README.md` are Serbian in Latin script; code, comments and commit messages are English. `README.md` is the editor-facing reference for every content collection and its fields — keep it in sync when a schema changes.
+Public website of the Trezvenoumlje centre: a static Astro 7 site (strict TypeScript, plain CSS, no UI framework). The production build is deployed manually to Cloudflare (https://trezvenoumlje.com); a dev preview is deployed to GitHub Pages. Site content, UI text and `README.md` are Serbian in Latin script; code, comments and commit messages are English. `README.md` is the editor-facing reference for every content collection and its fields — keep it in sync when a schema changes.
 
 ## Commands
 
@@ -33,9 +33,15 @@ E2E notes:
 - Tests navigate with addresses relative to `baseURL` (`page.goto('kontakt/')`), never with a leading slash.
 - `BASE` in `playwright.config.ts` must match the repository name used by GitHub Pages.
 
-Production build (not used by CI yet): `SITE_ENV=production SITE_URL=https://<domain> BASE_PATH=/ npm run build`. It fails on purpose while any `[PLACEHOLDER]` is visible or a legal page is still a draft.
+Deployment:
 
-Push to `main` runs `.github/workflows/deploy.yml`: check, unit tests, e2e, preview build, deploy to Pages.
+- **Production (live site, manual):** Cloudflare Workers static assets, configured in `wrangler.jsonc` (serves `dist/`, custom domains `trezvenoumlje.com` and `www.`). Build, then deploy:
+  ```bash
+  SITE_ENV=production SITE_URL=https://trezvenoumlje.com BASE_PATH=/ npm run build
+  npx wrangler deploy
+  ```
+  The production build fails on purpose while any `[PLACEHOLDER]` is visible or a legal page is still a draft. `npm run verify` / `npm run e2e` rebuild `dist/` in preview mode, so the production build must be the last step before `wrangler deploy`.
+- **Preview (CI):** push to `main` runs `.github/workflows/deploy.yml`: check, unit tests, e2e, preview build, deploy to GitHub Pages. CI never deploys to Cloudflare.
 
 ## Architecture
 
@@ -79,7 +85,7 @@ No framework: small TypeScript modules in `src/scripts/`, and every page must wo
 - `dialog.ts` is loaded on every page; triggers use `data-dialog-open="<dialog id>"`.
 - `video.ts` inserts the YouTube (`youtube-nocookie`) iframe only after the click and removes it on close — no request leaves the origin on page load. `tests/e2e/privacy.spec.ts` sweeps for foreign requests.
 - `story-overlay.ts`: on the story library page a card click fetches the story's own page and shows its `<article data-story>` in a dialog, demoting headings one level. Changes to the story page markup (`StoryArticle.astro`) affect the overlay.
-- The contact form does not send anything yet: `src/lib/contact-transport.ts` is a stub to replace when a backend exists.
+- The contact form does not send anything yet: `src/lib/contact-transport.ts` is a stub to replace when a backend exists. So `kontakt.astro` renders the form (and its script) **only in preview**, where the e2e form tests run; production shows the direct channels instead (`DirectContact.astro`: call, Viber, e-mail), moved up under the intro on narrow screens.
 
 ## Rules
 

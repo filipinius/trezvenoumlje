@@ -218,22 +218,26 @@ Ponašanje određuju tri vrednosti okruženja: `SITE_ENV`, `SITE_URL` i `BASE_PA
 | | Dev pregled (GitHub Pages) | Produkcija (domen) |
 |---|---|---|
 | `SITE_ENV` | `preview` | `production` |
-| `SITE_URL` | `https://<nalog>.github.io` | `https://<domen>` |
+| `SITE_URL` | `https://<nalog>.github.io` | `https://trezvenoumlje.com` |
 | `BASE_PATH` | `/trezvenoumlje/` | `/` |
 | Indeksiranje | `noindex` na svim stranicama, `robots.txt` zabranjuje sve | dozvoljeno |
 | Nacrti | vidljivi, označeni | sakriveni |
 | Nepopunjeni podaci u zagradama | vidljivi, označeni | obaraju build |
 | Traka „Dev pregled“ | prikazana | nema je |
+| Forma na stranici Kontakt | prikazana (ne šalje podatke) | nema je; umesto nje direktan kontakt (poziv, Viber, e-mail) |
 
 Push na `main` pokreće GitHub Actions: provere, testove u pregledaču, build i objavu na GitHub Pages. Testovi u pregledaču rade nad lokalnim buildom pod `/trezvenoumlje/`; ako se repozitorijum ikada preimenuje, treba uskladiti `BASE` u `playwright.config.ts`.
 
-## Prelazak na domen
+## Objava na domenu (Cloudflare)
 
-Build za produkciju pokreće se ovako:
+Javni sajt na https://trezvenoumlje.com objavljuje se ručno na Cloudflare (Workers sa statičkim fajlovima). Podešavanje je u `wrangler.jsonc`: objavljuje se folder `dist/`, a domen i `www` poddomen su vezani za projekat. Objava ide u dva koraka:
 
 ```bash
-SITE_ENV=production SITE_URL=https://<domen> BASE_PATH=/ npm run build
+SITE_ENV=production SITE_URL=https://trezvenoumlje.com BASE_PATH=/ npm run build
+npx wrangler deploy
 ```
+
+Pre objave pokrenite `npm run verify`. Pažnja: `verify` (i `npm run e2e`) ponovo pravi `dist/` u režimu dev pregleda, zato produkcijski build mora da bude poslednji korak pre `npx wrangler deploy`. GitHub Actions i dalje objavljuje samo dev pregled na GitHub Pages.
 
 Produkcijski build namerno pada dok god je bilo koja vrednost u zagradama (na primer `[TELEFON]`) nepopunjena ili je neka pravna stranica još nacrt. Greška izlistuje sve takve slučajeve, pa se popune redom i build se ponovi.
 
