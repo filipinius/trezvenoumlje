@@ -1,20 +1,20 @@
 import { expect, test } from '@playwright/test';
 
-test('the four legal pages exist and are marked as drafts in preview', async ({ page }) => {
+test('the four legal pages exist and are published: no draft badge, no pending-review notice, no open fields', async ({ page }) => {
   for (const [slug, h1] of [['politika-privatnosti', 'Politika privatnosti'], ['kolacici', 'Politika kolačića'], ['uslovi-koriscenja', 'Uslovi korišćenja'], ['priroda-usluga', 'Priroda usluga']] as const) {
     await page.goto(`${slug}/`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(h1);
-    await expect(page.getByRole('main').getByText('Nacrt')).toBeVisible();
+    const main = page.getByRole('main');
+    await expect(main.locator('.status-badge')).toHaveCount(0);
+    await expect(main).not.toContainText(/\[[A-ZČĆŠĐŽ ]{3,}\]/);
   }
 });
 
-test('a legal page has breadcrumbs, the date of its last change, the pending-review notice and a description of valid length', async ({ page }) => {
+test('a legal page has breadcrumbs, the date of its last change and a description of valid length', async ({ page }) => {
   await page.goto('uslovi-koriscenja/');
   const crumbs = page.getByRole('navigation', { name: 'Putanja' });
   await expect(crumbs.getByRole('link', { name: 'Početna' })).toHaveAttribute('href', '/trezvenoumlje/');
   await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Uslovi korišćenja');
-  // The bracketed notice keeps a production build from shipping the text before a lawyer has read it.
-  await expect(page.getByRole('main')).toContainText('[TEKST ČEKA PRAVNU PROVERU]');
   await expect(page.getByRole('main')).toContainText('Poslednja izmena');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',

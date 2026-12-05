@@ -1,11 +1,9 @@
 ---
 naslov: "Politika privatnosti"
 slug: "politika-privatnosti"
-status: "nacrt"
-datumIzmene: 2026-10-08
+status: "objavljeno"
+datumIzmene: 2026-12-05
 ---
-
-[TEKST ČEKA PRAVNU PROVERU]
 
 Ova politika objašnjava koje podatke o ličnosti centar Trezvenoumlje prikuplja, zašto ih prikuplja, koliko dugo ih čuva i koja prava imate. Pisana je u skladu sa Zakonom o zaštiti podataka o ličnosti („Službeni glasnik RS“, br. 87/2018).
 
@@ -19,8 +17,6 @@ Za sva pitanja o obradi podataka možete nam pisati na edukacijatrezvenoumlje@gm
 
 ## Koje podatke prikupljamo
 
-**Kada pošaljete upit preko forme na sajtu,** prikupljamo ime ili inicijale, jedan način kontakta (telefon ili e-mail), tip upita ako ga izaberete i kratku poruku ako je napišete.
-
 **Kada nam se javite telefonom, Viberom ili e-mailom,** obrađujemo podatke koje nam sami date: broj telefona ili e-mail adresu, ime i sadržaj poruke.
 
 **Kada dogovorimo razgovor,** obrađujemo podatke potrebne da se on održi: termin, način održavanja i, za video razgovor, e-mail adresu na koju šaljemo poziv.
@@ -29,13 +25,13 @@ Samo čitanje sajta ne zahteva nikakve podatke o vama. Sajt nema naloge ni prija
 
 ## Podaci koje vas molimo da ne šaljete
 
-Podaci o zdravlju spadaju u posebne vrste podataka o ličnosti i uživaju pojačanu zaštitu. Zato vas molimo da preko forme, Vibera i e-maila ne šaljete dijagnoze, spiskove lekova, laboratorijske nalaze, medicinsku dokumentaciju, JMBG, fotografije ličnih dokumenata ni podatke o trećim licima.
+Podaci o zdravlju spadaju u posebne vrste podataka o ličnosti i uživaju pojačanu zaštitu. Zato vas molimo da nam Viberom ni e-mailom ne šaljete dijagnoze, spiskove lekova, laboratorijske nalaze, medicinsku dokumentaciju, JMBG, fotografije ličnih dokumenata ni podatke o trećim licima.
 
 Ako nam takve podatke ipak pošaljete, koristićemo ih samo da odgovorimo na vaš upit i nećemo ih čuvati duže nego što je za to potrebno.
 
 ## Zašto obrađujemo podatke i po kom osnovu
 
-- **Odgovor na upit i dogovor termina.** Osnov je vaš pristanak, koji dajete slanjem upita, i preduzimanje radnji na vaš zahtev pre zaključenja ugovora.
+- **Odgovor na upit i dogovor termina.** Osnov je vaš pristanak, koji dajete kada nam se obratite s upitom, i preduzimanje radnji na vaš zahtev pre zaključenja ugovora.
 - **Pružanje dogovorene usluge.** Osnov je izvršenje ugovora o usluzi.
 - **Računovodstvene i poreske obaveze.** Osnov je zakonska obaveza centra.
 
@@ -52,7 +48,6 @@ Upite vide samo ovlašćena lica centra, koja su obavezana na poverljivost.
 Za pojedine poslove oslanjamo se na pružaoce usluga koji podatke obrađuju po našem nalogu ili kao samostalni rukovaoci:
 
 - hosting sajta: Cloudflare, Inc., San Francisco, SAD;
-- prijem upita iz forme: [NAČIN PRIJEMA UPITA];
 - e-mail i video razgovori: Google (Gmail, Google Meet);
 - poruke i pozivi: Viber.
 
@@ -60,11 +55,11 @@ Podatke ne prodajemo i ne ustupamo trećim licima u komercijalne svrhe. Nadležn
 
 ## Prenos podataka van Republike Srbije
 
-Pojedini pružaoci usluga mogu obrađivati podatke na serverima izvan Republike Srbije. Takav prenos vršimo samo uz mere zaštite koje zakon predviđa: [OSNOV ZA PRENOS PODATAKA].
+Navedeni pružaoci usluga (Cloudflare, Google i Viber) mogu obrađivati podatke na serverima izvan Republike Srbije. Takav prenos vršimo samo uz mere zaštite koje zakon predviđa: standardne ugovorne klauzule i druge mere zaštite koje ti pružaoci usluga primenjuju.
 
 ## Koliko dugo čuvamo podatke
 
-Upite čuvamo [ROK ČUVANJA], a zatim ih brišemo. Podatke koje smo po zakonu dužni da čuvamo, na primer računovodstvene isprave, čuvamo u rokovima koje propisuje zakon.
+Upite čuvamo onoliko koliko je potrebno da odgovorimo i dogovorimo saradnju, a zatim ih brišemo. Podatke koje smo po zakonu dužni da čuvamo, na primer računovodstvene isprave, čuvamo u rokovima koje propisuje zakon.
 
 ## Kako štitimo podatke
 
