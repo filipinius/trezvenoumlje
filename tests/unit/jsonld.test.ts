@@ -84,6 +84,12 @@ test('localBusiness spells the seat out as a PostalAddress: municipality dropped
   expect(localBusiness(cfg, s)?.address).toEqual({ '@type': 'PostalAddress', streetAddress: 'Trstenička 14', addressLocality: 'Niš', addressCountry: 'RS' });
   expect(localBusiness(cfg, { ...s, adresa: 'Niš' })?.address).toBe('Niš');
 });
+test('localBusiness carries openingHours only when the hours are set and filled in', () => {
+  const s = { naziv: 'Trezvenoumlje', telefon: '064 859 6212', adresa: 'Trstenička 14, Niš (Palilula), Srbija' };
+  expect(localBusiness(cfg, s)).not.toHaveProperty('openingHours');
+  expect(localBusiness(cfg, { ...s, radnoVreme: '[RADNO VREME]' })).not.toHaveProperty('openingHours');
+  expect(localBusiness(cfg, { ...s, radnoVreme: 'Mo-Fr 09:00-17:00' })).toMatchObject({ openingHours: 'Mo-Fr 09:00-17:00' });
+});
 
 test('book carries its short description once it is real text', () => {
   const input = { naslov: 'K', autor: 'A', path: '/knjige/k/' };

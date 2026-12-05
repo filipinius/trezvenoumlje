@@ -1,12 +1,14 @@
 ---
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import ContactActions from '../components/ContactActions.astro';
+import ContactFormScript from '../components/ContactFormScript.astro';
+import DirectContact from '../components/DirectContact.astro';
 import EmergencyNote from '../components/EmergencyNote.astro';
 import Text from '../components/Text.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { contactLinks } from '../lib/contact-links';
 import { getSettings } from '../lib/content';
 import { localBusiness } from '../lib/jsonld';
+import { FREE_FIRST_LEAD, FREE_FIRST_REST, FURTHER_CONVERSATIONS, STEPS, VIDEO_STEPS } from '../lib/kontakt';
 import { href, isPreview, site } from '../lib/site';
 
 const INTRO = 'Ako niste sigurni koji je sledeći korak, javite nam se. Dovoljni su ime ili inicijali i jedan način kontakta.';
@@ -21,18 +23,6 @@ const settings = await getSettings();
 const { tel, mailto, viber } = contactLinks(settings);
 const business = localBusiness(site, settings);
 
-const STEPS = [
-  'Pošaljete kratak upit, bez detalja o zdravlju.',
-  `Javljamo vam se u roku od ${settings.rokOdgovora}, kanalom koji ste izabrali.`,
-  'Dogovaramo termin i vrstu razgovora koja vam odgovara.',
-];
-// The meeting link is sent for one agreed appointment: the site never carries a standing video link.
-const VIDEO_STEPS = [
-  'Termin se prvo dogovara telefonom, Viberom ili e-mailom.',
-  'Nakon dogovora dobijate podatke za uplatu.',
-  'Kada se uplata potvrdi, na vašu e-mail adresu stiže poziv za zakazani termin sa Google Meet linkom.',
-  'U zakazano vreme dovoljno je da kliknete na link i priključite se razgovoru.',
-];
 const DO_NOT_SEND = ['dijagnozu', 'spisak lekova', 'laboratorijske nalaze', 'JMBG', 'fotografiju lične karte', 'medicinsku anamnezu', 'podatke trećih lica'];
 // The value stays in the field: it is never put in the URL or in a link.
 const TYPES = [
@@ -56,129 +46,131 @@ const TYPES = [
 
       <ol class="steps">
         {STEPS.map((step, i) => (
-          <li><span class="step-no" aria-hidden="true">{i + 1}</span><Text value={step} /></li>
+          <li><span class="step-no" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
         ))}
       </ol>
+
+      <p class="free-first"><strong>{FREE_FIRST_LEAD}</strong> {FREE_FIRST_REST}</p>
 
       <div class="do-not-send">
         <h2>Molimo vas da ne šaljete</h2>
         <ul>{DO_NOT_SEND.map((item) => <li>{item}</li>)}</ul>
       </div>
 
-      <address class="direct">
-        <strong>Direktan kontakt</strong>
-        <ContactActions />
-        {mailto ? <a href={mailto}>{settings.email}</a> : <Text value={settings.email} />}
-        {tel ? <a href={tel}>{settings.telefon}</a> : <Text value={settings.telefon} />}
-        <Text class="direct-place" value={`Poslovno sedište: ${settings.adresa}`} />
-        <Text class="direct-place" value={settings.radnoVreme} />
-      </address>
+      {isPreview && <DirectContact />}
 
       <EmergencyNote variant="full" />
     </div>
 
-    <div class="panel" data-contact>
-      {isPreview && <p class="preview-note">Dev pregled: forma ne šalje podatke.</p>}
-
-      <noscript>
-        <div class="no-js">
-          <p>Za slanje zahteva potreban je JavaScript. Možete nas kontaktirati i direktno.</p>
-          <address>
-            {mailto ? <a href={mailto}>{settings.email}</a> : <Text value={settings.email} />}
-            {tel ? <a href={tel}>{settings.telefon}</a> : <Text value={settings.telefon} />}
-            {viber && <a class="viber" href={viber} aria-label={`Viber: ${settings.telefon}`}>Viber</a>}
-          </address>
-        </div>
-      </noscript>
-
-      <form method="post" novalidate aria-labelledby="forma-h" data-contact-form>
-        <h2 id="forma-h">Zahtev za razgovor</h2>
-
-        <div class="field">
-          <label for="ime">Ime ili inicijali <span class="optional">(obavezno)</span></label>
-          <input id="ime" name="name" type="text" autocomplete="name" maxlength="80" aria-required="true" />
-          <p class="error" id="ime-greska" data-contact-error="name" hidden>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
-            <span>Unesite ime ili inicijale.</span>
-          </p>
-        </div>
-
-        <div class="field">
-          <label for="kontakt">Telefon ili e-mail <span class="optional">(obavezno)</span></label>
-          <input id="kontakt" name="contact" type="text" autocomplete="off" maxlength="120" aria-required="true" aria-describedby="kontakt-pomoc" />
-          <span class="hint" id="kontakt-pomoc">Dovoljan je jedan kanal.</span>
-          <p class="error" id="kontakt-greska" data-contact-error="contact" hidden>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
-            <span>Unesite ispravan broj telefona ili e-mail.</span>
-          </p>
-        </div>
-
-        <div class="field">
-          <label for="tip">Tip upita <span class="optional">(nije obavezno)</span></label>
-          <select id="tip" name="type">
-            {TYPES.map((t) => <option value={t.value}>{t.label}</option>)}
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="poruka">Kratka poruka <span class="optional">(nije obavezno)</span></label>
-          <textarea id="poruka" name="message" rows="4" maxlength="1000" aria-describedby="poruka-pomoc"></textarea>
-          <span class="hint" id="poruka-pomoc">Ne šaljite medicinsku dokumentaciju ni laboratorijske rezultate.</span>
-        </div>
-
-        <!-- Honeypot: off-screen and out of the tab order and the accessibility tree; only a bot fills it. -->
-        <div class="trap" aria-hidden="true">
-          <label for="website">Ostavite prazno</label>
-          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <div class="field">
-          <label class="consent">
-            <input name="consent" type="checkbox" aria-required="true" />
-            <span>Upoznat/a sam sa <a href={href('/politika-privatnosti/')}>politikom privatnosti</a> i načinom na koji se ovaj upit obrađuje.</span>
-          </label>
-          <p class="error error-consent" id="saglasnost-greska" data-contact-error="consent" hidden>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
-            <span>Potrebna je potvrda da ste pročitali politiku privatnosti.</span>
-          </p>
-        </div>
-
-        {/* The text is written in when the alert is shown: an alert that only loses `hidden` is not announced reliably. */}
-        <p class="error fail" role="alert" data-contact-fail data-message="Slanje nije uspelo. Pokušajte ponovo ili nas kontaktirajte direktno." hidden>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
-          <span data-contact-fail-text></span>
-        </p>
-
-        <button type="submit" class="submit" disabled>Pošaljite zahtev</button>
-        <Text as="p" class="retention" value={`Upit vide samo ovlašćena lica centra. Čuva se ${settings.rokCuvanja} i ne koristi se za marketing.`} />
-      </form>
-
-      <div class="done" data-contact-done tabindex="-1" hidden>
-        <span class="done-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
-        <h2>Hvala, <span data-contact-name></span>. Zahtev je poslat.</h2>
-        <Text as="p" class="done-lead" value={`Javićemo vam se radi dogovora o terminu i vrsti usluge, u roku od ${settings.rokOdgovora}.`} />
-        <Text as="p" class="done-note" value={`Ako se stanje u međuvremenu pogorša, ne čekajte naš odgovor: obratite se zdravstvenoj ustanovi ili pozovite ${settings.hitnaSluzba}.`} />
-        <button type="button" class="again" data-contact-new>Pošaljite novi upit</button>
+    {/* The form sends nothing yet (contact-transport.ts is a stub), so the published site offers the direct channels in its place. */}
+    {!isPreview && (
+      <div class="panel panel-direct">
+        <DirectContact heading />
       </div>
-    </div>
+    )}
+
+    {isPreview && (
+      <div class="panel" data-contact>
+        <p class="preview-note">Dev pregled: forma ne šalje podatke.</p>
+
+        <noscript>
+          <div class="no-js">
+            <p>Za slanje zahteva potreban je JavaScript. Možete nas kontaktirati i direktno.</p>
+            <address>
+              {mailto ? <a href={mailto}>{settings.email}</a> : <Text value={settings.email} />}
+              {tel ? <a href={tel}>{settings.telefon}</a> : <Text value={settings.telefon} />}
+              {viber && <a class="viber" href={viber} aria-label={`Viber: ${settings.telefon}`}>Viber</a>}
+            </address>
+          </div>
+        </noscript>
+
+        <form method="post" novalidate aria-labelledby="forma-h" data-contact-form>
+          <h2 id="forma-h">Zahtev za razgovor</h2>
+
+          <div class="field">
+            <label for="ime">Ime ili inicijali <span class="optional">(obavezno)</span></label>
+            <input id="ime" name="name" type="text" autocomplete="name" maxlength="80" aria-required="true" />
+            <p class="error" id="ime-greska" data-contact-error="name" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+              <span>Unesite ime ili inicijale.</span>
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="kontakt">Telefon ili e-mail <span class="optional">(obavezno)</span></label>
+            <input id="kontakt" name="contact" type="text" autocomplete="off" maxlength="120" aria-required="true" aria-describedby="kontakt-pomoc" />
+            <span class="hint" id="kontakt-pomoc">Dovoljan je jedan kanal.</span>
+            <p class="error" id="kontakt-greska" data-contact-error="contact" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+              <span>Unesite ispravan broj telefona ili e-mail.</span>
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="tip">Tip upita <span class="optional">(nije obavezno)</span></label>
+            <select id="tip" name="type">
+              {TYPES.map((t) => <option value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="poruka">Kratka poruka <span class="optional">(nije obavezno)</span></label>
+            <textarea id="poruka" name="message" rows="4" maxlength="1000" aria-describedby="poruka-pomoc"></textarea>
+            <span class="hint" id="poruka-pomoc">Ne šaljite medicinsku dokumentaciju ni laboratorijske rezultate.</span>
+          </div>
+
+          <!-- Honeypot: off-screen and out of the tab order and the accessibility tree; only a bot fills it. -->
+          <div class="trap" aria-hidden="true">
+            <label for="website">Ostavite prazno</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label class="consent">
+              <input name="consent" type="checkbox" aria-required="true" />
+              <span>Upoznat/a sam sa <a href={href('/politika-privatnosti/')}>politikom privatnosti</a> i načinom na koji se ovaj upit obrađuje.</span>
+            </label>
+            <p class="error error-consent" id="saglasnost-greska" data-contact-error="consent" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+              <span>Potrebna je potvrda da ste pročitali politiku privatnosti.</span>
+            </p>
+          </div>
+
+          {/* The text is written in when the alert is shown: an alert that only loses `hidden` is not announced reliably. */}
+          <p class="error fail" role="alert" data-contact-fail data-message="Slanje nije uspelo. Pokušajte ponovo ili nas kontaktirajte direktno." hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+            <span data-contact-fail-text></span>
+          </p>
+
+          <button type="submit" class="submit" disabled>Pošaljite zahtev</button>
+          <Text as="p" class="retention" value={`Upit vide samo ovlašćena lica centra. Čuva se ${settings.rokCuvanja} i ne koristi se za marketing.`} />
+        </form>
+
+        <div class="done" data-contact-done tabindex="-1" hidden>
+          <span class="done-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+          <h2>Hvala, <span data-contact-name></span>. Zahtev je poslat.</h2>
+          <p class="done-lead">Javićemo vam se radi dogovora o terminu i vrsti usluge.</p>
+          <Text as="p" class="done-note" value={`Ako se stanje u međuvremenu pogorša, ne čekajte naš odgovor: obratite se zdravstvenoj ustanovi ili pozovite ${settings.hitnaSluzba}.`} />
+          <button type="button" class="again" data-contact-new>Pošaljite novi upit</button>
+        </div>
+        <ContactFormScript />
+      </div>
+    )}
 
     <section class="video" id="video-razgovor" aria-labelledby="video-h">
       <h2 id="video-h">Kako funkcioniše video razgovor?</h2>
-      <p class="video-lead"><strong>Prvi informativni video razgovor je bez naknade.</strong> Namenjen je upoznavanju, osnovnom sagledavanju situacije i dogovoru o narednim koracima.</p>
+      <p class="video-lead"><strong>{FREE_FIRST_LEAD}</strong> Namenjen je upoznavanju, osnovnom sagledavanju situacije i dogovoru o narednim koracima.</p>
       <ol class="steps">
         {VIDEO_STEPS.map((step, i) => (
           <li><span class="step-no" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
         ))}
       </ol>
+      <p>{FURTHER_CONVERSATIONS}</p>
       <p>Po potrebi, video razgovoru mogu da se priključe i dodatni članovi porodice, bez obzira na to gde se nalaze. Učešće dodatnih osoba dogovara se unapred i uz saglasnost korisnika.</p>
       <p class="video-note">Viber i e-mail služe prvenstveno za zakazivanje i organizaciju termina. Molimo da se osetljivi zdravstveni podaci ne šalju tim putem ako nisu neophodni.</p>
     </section>
   </div>
 </BaseLayout>
-
-<script>
-  import '../scripts/contact-form.ts';
-</script>
 
 <style>
   h1, h2, p { margin: 0; }
@@ -198,6 +190,9 @@ const TYPES = [
     background: var(--zelena-tinta); color: var(--zelena); font-family: var(--font-naslov); font-weight: 700; font-size: var(--tekst-sitan);
   }
 
+  .free-first { padding: 18px 22px; background: var(--zelena-tinta); border-radius: var(--radius-m); }
+  .free-first strong { font-family: var(--font-naslov); font-weight: 600; }
+
   .do-not-send { display: flex; flex-direction: column; gap: 10px; padding: 24px; background: var(--pesak-svetli); border-radius: var(--radius-m); }
   .do-not-send h2 { font-size: var(--uvod); }
   .do-not-send ul {
@@ -206,12 +201,8 @@ const TYPES = [
   }
 
   address { font-style: normal; }
-  .direct { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .direct strong { font-family: var(--font-naslov); font-weight: 600; }
-  .direct > a, .no-js a { display: inline-flex; align-items: center; min-height: 44px; }
+  .no-js a { display: inline-flex; align-items: center; min-height: 44px; }
   .no-js a.viber { min-width: 44px; }
-  .direct :global(.contact-actions) { margin-block: 6px 10px; }
-  .direct :global(.direct-place) { color: var(--tekst-prigusen); }
 
   .video {
     order: 1; flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 18px;
