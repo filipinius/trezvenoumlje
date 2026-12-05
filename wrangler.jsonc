@@ -1,0 +1,16 @@
+// Cloudflare Workers static-assets deployment of the built site (dist/).
+// Build first: SITE_ENV=… SITE_URL=https://trezvenoumlje.com BASE_PATH=/ npm run build
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trezvenoumlje",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "trezvenoumlje.com", "custom_domain": true },
+    { "pattern": "www.trezvenoumlje.com", "custom_domain": true }
+  ]
+}
