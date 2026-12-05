@@ -177,13 +177,14 @@ Polja zajednička kolekcijama iz tabela ispod (osim `pitanja` i `podesavanja`):
 | Polje | Značenje | Primer |
 |---|---|---|
 | `naziv`, `podnaslov`, `slogan` | ime centra, opis ispod imena i slogan na početnoj | `Trezvenoumlje` |
-| `email`, `telefon`, `adresa`, `radnoVreme` | kontakt podaci | `[TELEFON]` |
+| `email`, `telefon`, `radnoVreme` | kontakt podaci; veza „Pozovite“ bira broj u međunarodnom obliku (`064 …` postaje `+38164…`) | `[TELEFON]` |
+| `adresa` | poslovno sedište u obliku „ulica i broj, mesto (opština), Srbija“; na stranici Kontakt i u podnožju prikazuje se kao „Poslovno sedište: …“, a u strukturiranim podacima stranice Kontakt kao poštanska adresa | `Trstenička 14, Niš (Palilula), Srbija` |
 | `viber` | nije obavezno: broj na koji je prijavljen Viber, u međunarodnom obliku (`+` i 8 do 15 cifara, bez razmaka). Kada postoji, na početnoj i na stranici Kontakt prikazuje se dugme „Pošaljite Viber poruku“, a u podnožju i meniju (na ekranima užim od 900 px) veza „Viber“ | `+381111234567` |
 | `hitnaSluzba` | broj hitne službe u napomeni o hitnim slučajevima | `[BROJ HITNE SLUŽBE]` |
-| `poslovniPodaci` | poslovni podaci u podnožju | `[PUNI POSLOVNI PODACI POSLE REGISTRACIJE]` |
+| `poslovniPodaci` | poslovno ime, matični broj i PIB u podnožju (sedište je u polju `adresa`) | `[PUNI POSLOVNI PODACI POSLE REGISTRACIJE]` |
 | `rokOdgovora`, `rokCuvanja` | rok odgovora na upit i rok čuvanja upita | `[BROJ] radnih dana` |
-| `facebook` | tekst o Facebook stranici u podnožju; kada postoji `facebookUrl`, čita se samo čitačima ekrana kao naziv ikonice | `Facebook: Trezvenoumlje` |
-| `facebookUrl` | nije obavezno: adresa Facebook stranice centra. Kada postoji, u podnožju je umesto teksta Facebook ikonica sa vezom | `https://www.facebook.com/Trezvenoumlje/` |
+| `facebook` | tekst o Facebook stranici u podnožju; kada postoji `facebookUrl`, čita se samo čitačima ekrana kao naziv ikonice | `Facebook: Edukacija Trezvenoumlje` |
+| `facebookUrl` | nije obavezno: adresa Facebook stranice centra, `https://www.facebook.com/<naziv>/` ili `https://www.facebook.com/profile.php?id=<broj>`. Kada postoji, u podnožju je umesto teksta Facebook ikonica sa vezom | `https://www.facebook.com/profile.php?id=61596610113845` |
 
 ### Objavljivanje
 

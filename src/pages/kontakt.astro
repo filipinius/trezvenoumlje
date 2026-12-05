@@ -70,7 +70,8 @@ const TYPES = [
         <ContactActions />
         {mailto ? <a href={mailto}>{settings.email}</a> : <Text value={settings.email} />}
         {tel ? <a href={tel}>{settings.telefon}</a> : <Text value={settings.telefon} />}
-        <Text class="direct-place" value={`${settings.adresa} · ${settings.radnoVreme}`} />
+        <Text class="direct-place" value={`Poslovno sedište: ${settings.adresa}`} />
+        <Text class="direct-place" value={settings.radnoVreme} />
       </address>
 
       <EmergencyNote variant="full" />

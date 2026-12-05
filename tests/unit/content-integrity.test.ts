@@ -136,8 +136,18 @@ test('the digital partner is a named person with a short, filled-in profile', ()
   expect(partner.napomena).toBeUndefined();
   expect(partner.zadaci).toEqual(['Izrada i održavanje sajta', 'Društvene mreže centra']);
 });
-test('the settings carry the street address of the centre', () => {
-  expect(JSON.parse(readFileSync(join(ROOT, 'podesavanja/sajt.json'), 'utf8')).adresa).toBe('Braće Miljkovića 5');
+test('the settings carry the registered seat, e-mail and Facebook profile of the centre', () => {
+  const settings = JSON.parse(readFileSync(join(ROOT, 'podesavanja/sajt.json'), 'utf8'));
+  expect(settings).toMatchObject({
+    adresa: 'Trstenička 14, Niš (Palilula), Srbija',
+    email: 'edukacijatrezvenoumlje@gmail.com',
+    telefon: '064 859 6212',
+    viber: '+381648596212',
+    facebook: 'Facebook: Edukacija Trezvenoumlje',
+    facebookUrl: 'https://www.facebook.com/profile.php?id=61596610113845',
+  });
+  for (const value of ['Dragan Vukadinović PR Ostalo obrazovanje Edukativni centar Trezvenoumlje Niš (Palilula)', '68883415', '116084326'])
+    expect(settings.poslovniPodaci).toContain(value);
 });
 test('the psychologist is a named, published team member with a filled-in profile', () => {
   const member = json('tim').find((m) => m.slug === 'psiholog');

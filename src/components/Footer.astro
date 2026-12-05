@@ -35,7 +35,7 @@ const year = new Date().getFullYear();
         <ul>{LEGAL_LINKS.map((l) => <li><a href={href(l.path)}>{l.label}</a></li>)}</ul>
       </div>
       <address class="col contact">
-        <Text value={settings.adresa} />
+        <Text value={`Poslovno sedište: ${settings.adresa}`} />
         {tel ? <a href={tel}>{settings.telefon}</a> : <Text value={settings.telefon} />}
         {viber && <a class="viber" href={viber} aria-label={`Viber: ${settings.telefon}`}>Viber</a>}
         {mailto ? <a href={mailto}>{settings.email}</a> : <Text value={settings.email} />}

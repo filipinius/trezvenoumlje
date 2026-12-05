@@ -52,4 +52,4 @@ Kolačiće možete pregledati, obrisati ili blokirati u podešavanjima svog preg
 
 Ako ubuduće uvedemo analitiku ili drugi alat koji koristi kolačiće, to ćemo prvo opisati na ovoj stranici, a kolačiće koji nisu neophodni postavljaćemo samo uz vaš prethodni pristanak.
 
-Pitanja o ovoj politici možete poslati na trezvenoumljeprica@gmail.com.
+Pitanja o ovoj politici možete poslati na edukacijatrezvenoumlje@gmail.com.
