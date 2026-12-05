@@ -35,7 +35,9 @@ export const uslugaSchema = z.object({
   ciljneGrupe: z.array(slug).default([]), prikazCene, cena: z.string().optional(), redosled: z.number().int().default(0),
 });
 export const programSchema = z.object({
-  ...base, naziv: text, slug, publika: text, opis: text, format: text,
+  ...base, naziv: text, slug, publika: text, opis: text,
+  // How the programme runs (e.g. "Konsultacije i obuke"). Left out, the "Format" row is not shown.
+  format: text.optional(),
   ciljneGrupe: z.array(slug).default([]), prikazCene, cena: z.string().optional(),
   uIzradi: z.boolean().default(false), redosled: z.number().int().default(0),
   kategorijaPitanja: z.enum(KATEGORIJE_PITANJA).default('programi'),

@@ -1,16 +1,17 @@
 ---
 // "Centar nije hitna služba": icon + text, never colour alone.
-// full: Contact/Brand wording · compact: HomeMobile wording · hero: the longer Home sentence.
+// full and hero: the emergency sentence (hero sits on the Home page) · compact: the short HomeMobile wording.
 import { getSettings } from '../lib/content';
 import Text from './Text.astro';
 type Variant = 'full' | 'compact' | 'hero';
 interface Props { variant?: Variant }
 const { variant = 'full' } = Astro.props;
 const { hitnaSluzba } = await getSettings();
+// `hitnaSluzba` is the object of "pozovite" (e.g. "Hitnu pomoć na 194"), so every sentence reads naturally around it.
 const TEXT: Record<Variant, string> = {
-  full: `U hitnim situacijama pozovite ${hitnaSluzba} ili se obratite najbližoj zdravstvenoj ustanovi.`,
+  full: `Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite ${hitnaSluzba}.`,
   compact: `U hitnim situacijama pozovite ${hitnaSluzba}.`,
-  hero: `Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite ${hitnaSluzba} ili se obratite najbližoj zdravstvenoj ustanovi.`,
+  hero: `Ako je nečiji život ili zdravlje u neposrednoj opasnosti, pozovite ${hitnaSluzba}.`,
 };
 ---
 <div class="emergency-note" role="note" data-variant={variant}>

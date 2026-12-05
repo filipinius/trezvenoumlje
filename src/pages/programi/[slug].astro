@@ -22,7 +22,7 @@ const { data: program } = Astro.props.program;
 const path = `/programi/${program.slug}/`;
 
 const MIN_DESCRIPTION = 50;
-const description = program.opis.length >= MIN_DESCRIPTION ? program.opis : `${program.opis} — ${program.publika} · ${program.format}`;
+const description = program.opis.length >= MIN_DESCRIPTION ? program.opis : `${program.opis} — ${[program.publika, program.format].filter(Boolean).join(' · ')}`;
 const seo = {
   title: program.seo?.naslov ?? program.naziv,
   description: program.seo?.opis ?? description,
@@ -53,10 +53,12 @@ const faqLd = faqPage(questions.map((q) => q.data));
         <StatusBadge status={program.status} />
       </p>
     )}
-    <dl class="program-facts">
-      <div><dt>Format</dt><Text as="dd" value={program.format} /></div>
-      {hasPrice && <div><dt>Cena paketa</dt><dd><PriceNote prikaz={program.prikazCene} cena={program.cena} /></dd></div>}
-    </dl>
+    {(program.format || hasPrice) && (
+      <dl class="program-facts">
+        {program.format && <div><dt>Format</dt><Text as="dd" value={program.format} /></div>}
+        {hasPrice && <div><dt>Cena paketa</dt><dd><PriceNote prikaz={program.prikazCene} cena={program.cena} /></dd></div>}
+      </dl>
+    )}
     {program.pravnaNapomena && <Text as="p" class="hero-line" value={program.pravnaNapomena} />}
   </section>
 
