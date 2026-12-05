@@ -185,11 +185,15 @@ test('no published program, book or corporate module carries an unfilled [PLACEH
   }
 });
 test('the founder is described as an author of professional books without a count', () => {
-  const books = 'autor stručnih knjiga i publikacija iz oblasti psihijatrije i bolesti zavisnosti';
+  const books = 'stručnih knjiga i publikacija iz oblasti psihijatrije i bolesti zavisnosti';
   const sources = ['src/pages/index.astro', 'src/pages/o-nama.astro', 'src/pages/dr-dragan-vukadinovic.astro', join(ROOT, 'tim/osnivac.json')];
   for (const f of sources) {
     const s = readFileSync(f, 'utf8');
     expect(s, f).not.toMatch(/četiri knjig|autorske knjige/i);
-    expect(s.toLowerCase(), f).toContain(books);
+    expect(s, f).toContain(books);
   }
+  const stats = readFileSync('src/pages/index.astro', 'utf8').match(/const STATS = \[([\s\S]*?)\];/)?.[1] ?? '';
+  expect(stats.match(/\{ value:/g)).toHaveLength(4);
+  expect(stats).toMatch(/knjig/);
+  expect(stats).not.toMatch(/value: '\d+'[^}]*knjig/);
 });
